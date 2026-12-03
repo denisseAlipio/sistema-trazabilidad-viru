@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- RF-14: gestion de usuarios y asignacion de roles. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Usuarios y roles', ~{::section})}">
+<body>
+<section>
+    <div class="d-flex justify-content-end mb-3">
+        <a class="btn btn-primary" th:href="@{/admin/usuarios/nuevo}"><i class="bi bi-person-plus"></i>Nuevo usuario</a>
+    </div>
+
+    <div class="vt-tarjeta">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${usuarios}">
+                    <td class="vt-codigo" th:text="${u.username}">usuario</td>
+                    <td th:text="${u.nombreCompleto}">Nombre</td>
+                    <td th:text="${u.email}">correo</td>
+                    <td th:text="${u.rol.etiqueta}">Rol</td>
+                    <td>
+                        <span th:if="${u.activo}" class="vt-estado ok">Activo</span>
+                        <span th:unless="${u.activo}" class="vt-estado neutro">Desactivado</span>
+                        <span th:if="${u.estaBloqueado()}" class="vt-estado riesgo"
+                              th:text="'Bloqueado hasta las ' + ${#temporals.format(u.bloqueadoHasta, 'HH:mm')}">Bloqueado</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-flex flex-wrap gap-2 justify-content-end">
+                            <!-- CU-01, flujo 5.2: el Administrador puede quitar el bloqueo -->
+                            <form th:if="${u.estaBloqueado()}" th:action="@{/admin/usuarios/{id}/desbloquear(id=${u.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-outline-primary"><i class="bi bi-unlock"></i>Desbloquear</button>
+                            </form>
+                            <a class="btn btn-outline-secondary" th:href="@{/admin/usuarios/{id}/editar(id=${u.id})}">Editar</a>
+                            <!-- No se muestra para la propia cuenta: nadie se desactiva a si mismo -->
+                            <form th:if="${u.id != usuarioActual.id}" th:action="@{/admin/usuarios/{id}/estado(id=${u.id})}" method="post" class="m-0">
+                                <input type="hidden" name="activo" th:value="${!u.activo}">
+                                <button type="submit" class="btn btn-outline-secondary" th:text="${u.activo ? 'Desactivar' : 'Activar'}">Desactivar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="vt-suave small mt-3">
+        El rol decide a qué módulos puede entrar cada usuario. Una cuenta desactivada no puede iniciar sesión.
+    </p>
+</section>
+</body>
+</html>

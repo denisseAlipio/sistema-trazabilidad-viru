@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- Resumen de una orden (CU-05 paso 10) y accion "Completar Orden" (CU-06). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Orden de packing', ~{::section})}">
+<body>
+<section th:with="orden=${resumen.orden}">
+
+    <div class="vt-tarjeta mb-4">
+        <div class="cabecera">
+            <h2>
+                Orden <span class="vt-codigo" th:text="${orden.codigoOrden}">OP-0000</span>
+                <th:block th:replace="~{fragments/comunes :: estadoOrden(${orden})}"/>
+            </h2>
+            <div class="d-flex flex-wrap gap-2 no-imprimir">
+                <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                    <i class="bi bi-printer"></i>Imprimir
+                </button>
+                <a th:if="${orden.estaActiva() and !orden.bloqueada}" class="btn btn-outline-primary"
+                   th:href="@{/packing/ordenes/{id}/cajas/nueva(id=${orden.id})}">
+                    <i class="bi bi-qr-code"></i>Registrar caja
+                </a>
+                <!-- CU-06, paso 4 -->
+                <button th:if="${orden.estaActiva() and !orden.bloqueada}" type="button" class="btn btn-primary"
+                        data-bs-toggle="modal" data-bs-target="#confirmarCompletar">
+                    <i class="bi bi-check2-circle"></i>Completar Orden
+                </button>
+            </div>
+        </div>
+        <div class="cuerpo">
+            <div th:if="${orden.bloqueada}" class="alert alert-danger">
+                Esta orden está bloqueada porque su lote fue inmovilizado. No admite nuevas cajas ni puede completarse
+                hasta que el lote obtenga una revalidación conforme.
+            </div>
+            <dl class="row mb-0">
+                <div class="col-6 col-lg-3 vt-dato"><dt>Lote de cosecha</dt><dd class="vt-codigo" th:text="${orden.lote.codigoLote}">L-000</dd></div>
+                <div class="col-6 col-lg-3 vt-dato"><dt>Producto</dt><dd th:text="${orden.lote.producto.nombre}">Producto</dd></div>
+                <div class="col-6 col-lg-3 vt-dato"><dt>Fundo de origen</dt><dd th:text="${orden.lote.fundo}">Fundo</dd></div>
+                <div class="col-6 col-lg-3 vt-dato"><dt>Variedad y calibre</dt><dd th:text="${orden.lote.variedad} + ', ' + ${orden.lote.calibre}">Variedad</dd></div>
+                <div class="col-6 col-lg-3 vt-dato"><dt>Cantidad de la orden</dt><dd th:text="${#numbers.formatDecimal(orden.cantidadKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</dd></div>
+                <div class="col-6 col-lg-3 vt-dato"><dt>Presentación de empaque</dt><dd th:text="${orden.presentacion}">Presentación</dd></div>
+                <div class="col-6 col-lg-3 vt-dato"><dt>Supervisor responsable</dt><dd th:text="${orden.supervisor.nombreCompleto}">Supervisor</dd></div>
+                <div class="col-6 col-lg-3 vt-dato"><dt>Fecha de generación</dt><dd th:text="${#temporals.format(orden.fechaCreacion, 'dd/MM/yyyy HH:mm')}">fecha</dd></div>
+                <div class="col-12 vt-dato" th:if="${orden.observaciones != null}"><dt>Observaciones</dt><dd th:text="${orden.observaciones}">Observaciones</dd></div>
+                <div class="col-12 vt-dato" th:if="${orden.fechaCompletado != null}"><dt>Fecha en que se completó</dt><dd th:text="${#temporals.format(orden.fechaCompletado, 'dd/MM/yyyy HH:mm')}">fecha</dd></div>
+            </dl>
+        </div>
+    </div>
+
+    <!-- CU-06, paso 3: resumen para decidir si se completa -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div class="vt-indicador"><span class="icono"><i class="bi bi-boxes"></i></span><span><span class="valor d-block" th:text="${resumen.numeroCajas}">0</span><span class="nombre d-block">Cajas y pallets registrados</span></span></div></div>
+        <div class="col-6 col-xl-3"><div class="vt-indicador"><span class="icono"><i class="bi bi-box-arrow-in-down"></i></span><span><span class="valor d-block" th:text="${#numbers.formatDecimal(resumen.pesoEmpacadoKg, 1, 'COMMA', 2, 'POINT')}">0</span><span class="nombre d-block">Peso total empacado (kg)</span></span></div></div>
+        <div class="col-6 col-xl-3"><div class="vt-indicador"><span class="icono"><i class="bi bi-hourglass-split"></i></span><span><span class="valor d-block" th:text="${#numbers.formatDecimal(resumen.saldoKg, 1, 'COMMA', 2, 'POINT')}">0</span><span class="nombre d-block">Saldo restante de la orden (kg)</span></span></div></div>
+        <div class="col-6 col-xl-3"><div class="vt-indicador"><span class="icono"><i class="bi bi-box-seam"></i></span><span><span class="valor d-block" th:text="${#numbers.formatDecimal(orden.lote.pesoInicialKg, 1, 'COMMA', 2, 'POINT')}">0</span><span class="nombre d-block">Peso neto original del lote (kg)</span></span></div></div>
+    </div>
+
+    <div class="vt-tarjeta">
+        <div class="cabecera"><h2>Cajas y pallets de la orden</h2></div>
+        <div th:if="${#lists.isEmpty(cajas)}" class="vt-vacio">
+            <i class="bi bi-qr-code"></i>Esta orden todavía no tiene cajas registradas.
+        </div>
+        <div th:unless="${#lists.isEmpty(cajas)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Código de trazabilidad</th>
+                    <th>Tipo</th>
+                    <th class="text-end">Peso neto (kg)</th>
+                    <th>Tipo de empaque</th>
+                    <th>Presentación</th>
+                    <th>Registro</th>
+                    <th class="no-imprimir"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="caja : ${cajas}">
+                    <td class="vt-codigo" th:text="${caja.codigoTrazabilidad}">CJ-0000</td>
+                    <td th:text="${caja.tipoUnidad.etiqueta}">Caja</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(caja.pesoNetoKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td th:text="${caja.tipoEmpaque}">Empaque</td>
+                    <td th:text="${caja.presentacion}">Presentación</td>
+                    <td class="vt-numero" th:text="${#temporals.format(caja.fechaHoraRegistro, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td class="text-end no-imprimir">
+                        <a class="btn btn-outline-secondary" th:href="@{/packing/cajas/{id}(id=${caja.id})}">
+                            <i class="bi bi-qr-code"></i>Etiqueta
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- CU-06, paso 5: ventana de confirmacion. "Cancelar" cierra sin cambios (flujo 6.1). -->
+    <div class="modal fade" id="confirmarCompletar" tabindex="-1" aria-labelledby="tituloConfirmar" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="tituloConfirmar">Completar orden</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    ¿Confirma que el empaque de la Orden <strong th:text="${orden.codigoOrden}">OP</strong> está finalizado?
+                    Esta acción descontará
+                    <strong th:text="${#numbers.formatDecimal(resumen.pesoEmpacadoKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</strong>
+                    del inventario del Lote <strong th:text="${orden.lote.codigoLote}">L-000</strong>.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <form th:action="@{/packing/ordenes/{id}/completar(id=${orden.id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-primary">Confirmar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

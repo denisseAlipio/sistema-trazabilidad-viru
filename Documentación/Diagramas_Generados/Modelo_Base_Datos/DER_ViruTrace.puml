@@ -1,0 +1,195 @@
+@startuml DER_ViruTrace
+' Diagrama Entidad-Relacion - ViruTrace (seccion 3.6 del informe)
+' Notacion: pata de gallo (Crow's Foot).  * = obligatorio (NOT NULL)
+!pragma layout smetana
+hide circle
+hide methods
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #1F3864
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #1F3864
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+  HeaderBackgroundColor #6FA8DC
+  FontStyle bold
+  FontSize 13
+  AttributeFontSize 12
+}
+skinparam class<<seguridad>> {
+  HeaderBackgroundColor #CFCFCF
+}
+skinparam class<<catalogo>> {
+  HeaderBackgroundColor #B6D7A8
+}
+hide stereotype
+skinparam legend {
+  BackgroundColor #F7F7F7
+  BorderColor #1F3864
+  FontSize 11
+}
+
+title Diagrama Entidad-Relación – ViruTrace: Sistema de Trazabilidad e Inventario para Exportaciones
+
+entity "usuario" as usuario <<seguridad>> {
+  * **id_usuario** : BIGINT <<PK>>
+  --
+  * username : VARCHAR(50) <<UQ>>
+  * email : VARCHAR(120) <<UQ>>
+  * nombres : VARCHAR(80)
+  * apellidos : VARCHAR(80)
+  * password_hash : VARCHAR(100)
+  * rol : VARCHAR(20)
+  * activo : BOOLEAN
+  * intentos_fallidos : INTEGER
+  bloqueado_hasta : TIMESTAMP
+  token_recuperacion_hash : VARCHAR(100)
+  token_expira_en : TIMESTAMP
+  * fecha_creacion : TIMESTAMP
+}
+
+entity "bitacora" as bitacora <<seguridad>> {
+  * **id_bitacora** : BIGINT <<PK>>
+  --
+  id_usuario : BIGINT <<FK>>
+  * fecha_hora : TIMESTAMP
+  * ip_origen : VARCHAR(45)
+  * accion : VARCHAR(60)
+  entidad : VARCHAR(60)
+  id_entidad : BIGINT
+  detalle : TEXT
+  * resultado : VARCHAR(20)
+}
+
+entity "producto" as producto <<catalogo>> {
+  * **id_producto** : BIGINT <<PK>>
+  --
+  * nombre : VARCHAR(80) <<UQ>>
+  descripcion : VARCHAR(200)
+}
+
+entity "protocolo_frio" as protocolo <<catalogo>> {
+  * **id_protocolo** : BIGINT <<PK>>
+  --
+  * id_producto : BIGINT <<FK>> <<UQ>>
+  * temp_min_c : NUMERIC(5,2)
+  * temp_max_c : NUMERIC(5,2)
+  * hr_min_pct : NUMERIC(5,2)
+  * hr_max_pct : NUMERIC(5,2)
+  * origen : VARCHAR(30)
+  * fecha_actualizacion : TIMESTAMP
+}
+
+entity "lote_cosecha" as lote {
+  * **id_lote** : BIGINT <<PK>>
+  --
+  * id_producto : BIGINT <<FK>>
+  id_manifiesto : BIGINT <<FK>>
+  * codigo_lote : VARCHAR(20) <<UQ>>
+  * codigo_productor : VARCHAR(20)
+  * fundo : VARCHAR(80)
+  * parcela : VARCHAR(40)
+  * variedad : VARCHAR(60)
+  * calibre : VARCHAR(20)
+  * fecha_cosecha : DATE
+  * peso_inicial_kg : NUMERIC(10,2)
+  * stock_actual_kg : NUMERIC(10,2)
+  * estado : VARCHAR(15)
+  motivo_inmovilizacion : VARCHAR(300)
+  fecha_ultima_no_conformidad : TIMESTAMP
+}
+
+entity "orden_packing" as orden {
+  * **id_orden** : BIGINT <<PK>>
+  --
+  * id_lote : BIGINT <<FK>>
+  * id_supervisor : BIGINT <<FK>>
+  * codigo_orden : VARCHAR(20) <<UQ>>
+  * cantidad_kg : NUMERIC(10,2)
+  * presentacion : VARCHAR(60)
+  observaciones : VARCHAR(300)
+  * estado : VARCHAR(15)
+  * bloqueada : BOOLEAN
+  * fecha_creacion : TIMESTAMP
+  fecha_completado : TIMESTAMP
+}
+
+entity "caja" as caja {
+  * **id_caja** : BIGINT <<PK>>
+  --
+  * id_orden : BIGINT <<FK>>
+  * id_usuario_registro : BIGINT <<FK>>
+  id_certificado : BIGINT <<FK>>
+  * codigo_trazabilidad : VARCHAR(20) <<UQ>>
+  * tipo_unidad : VARCHAR(10)
+  * peso_neto_kg : NUMERIC(8,2)
+  * tipo_empaque : VARCHAR(60)
+  * presentacion : VARCHAR(60)
+  * fecha_hora_registro : TIMESTAMP
+}
+
+entity "certificado_trazabilidad" as certTraz {
+  * **id_certificado** : BIGINT <<PK>>
+  --
+  * id_lote : BIGINT <<FK>> <<UQ>>
+  * id_tecnico : BIGINT <<FK>>
+  * codigo_certificado : VARCHAR(20) <<UQ>>
+  * fecha_emision : TIMESTAMP
+  * resultado_senasa : VARCHAR(20)
+  * total_cajas : INTEGER
+  * peso_total_kg : NUMERIC(10,2)
+}
+
+entity "certificado_fitosanitario" as certFito {
+  * **id_cert_fito** : BIGINT <<PK>>
+  --
+  * id_lote : BIGINT <<FK>> <<UQ>>
+  * numero_certificado : VARCHAR(30) <<UQ>>
+  * fecha_emision : DATE
+  * fecha_vencimiento : DATE
+  * estado : VARCHAR(10)
+  codigo_consulta_remota : VARCHAR(40)
+}
+
+entity "manifiesto_carga" as manifiesto {
+  * **id_manifiesto** : BIGINT <<PK>>
+  --
+  * id_jefe_despacho : BIGINT <<FK>>
+  * numero_correlativo : VARCHAR(20) <<UQ>>
+  * fecha_emision : TIMESTAMP
+  .. contenedor Reefer (embebido) ..
+  * codigo_contenedor : VARCHAR(20)
+  * temp_set_point_c : NUMERIC(5,2)
+  * humedad_relativa_pct : NUMERIC(5,2)
+  * numero_precinto : VARCHAR(30)
+}
+
+' ---------- Relaciones (negocio) ----------
+producto ||--o| protocolo : define
+producto ||--o{ lote : clasifica
+lote ||--o{ orden : origina
+orden ||--o{ caja : contiene
+lote ||--o| certTraz : se certifica con
+lote ||--o| certFito : posee
+certTraz |o--o{ caja : ampara
+manifiesto |o--o{ lote : consolida
+
+' ---------- Relaciones (usuario responsable) ----------
+usuario ||--o{ orden : genera
+usuario ||--o{ caja : registra
+usuario ||--o{ certTraz : emite
+usuario ||--o{ manifiesto : emite
+usuario |o--o{ bitacora : realiza
+
+legend bottom left
+  **Leyenda**
+  <back:#6FA8DC>    </back> Tablas de negocio      <back:#B6D7A8>    </back> Catálogo y configuración      <back:#CFCFCF>    </back> Seguridad y auditoría
+  ● = dato obligatorio (NOT NULL)      PK = clave primaria      FK = clave foránea      UQ = valor único
+  Los campos //rol// y //estado// almacenan el nombre de una enumeración (ver diagrama de clases).
+  La tabla //bitacora// solo admite inserciones: un disparador (trigger) rechaza UPDATE y DELETE (RN06).
+endlegend
+@enduml

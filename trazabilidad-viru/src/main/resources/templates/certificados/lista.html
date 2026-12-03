@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Lista de Certificados de Trazabilidad. La comparten Calidad y Despacho: "urlBase" indica de quien es. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Certificados de trazabilidad', ~{::section})}">
+<body>
+<section>
+    <div class="vt-tarjeta">
+        <div class="cabecera">
+            <h2>Certificados emitidos</h2>
+            <span class="vt-suave" th:text="${#lists.size(certificados)} + ' certificados'">0</span>
+        </div>
+        <div th:if="${#lists.isEmpty(certificados)}" class="vt-vacio">
+            <i class="bi bi-file-earmark-text"></i>Todavía no se ha emitido ningún Certificado de Trazabilidad.
+        </div>
+        <div th:unless="${#lists.isEmpty(certificados)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Certificado</th>
+                    <th>Lote</th>
+                    <th>Producto</th>
+                    <th>Emisión</th>
+                    <th>Técnico emisor</th>
+                    <th class="text-end">Cajas</th>
+                    <th class="text-end">Peso (kg)</th>
+                    <th>SENASA</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${certificados}">
+                    <td class="vt-codigo" th:text="${c.codigoCertificado}">CT-0000</td>
+                    <td>
+                        <span class="vt-codigo" th:text="${c.lote.codigoLote}">L-000</span>
+                        <span th:if="${c.lote.estaInmovilizado()}" class="vt-estado riesgo">Inmovilizado</span>
+                    </td>
+                    <td th:text="${c.lote.producto.nombre}">Producto</td>
+                    <td class="vt-numero" th:text="${#temporals.format(c.fechaEmision, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td th:text="${c.tecnico.nombreCompleto}">Técnico</td>
+                    <td class="text-end vt-numero" th:text="${c.totalCajas}">0</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(c.pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td><span class="vt-estado ok" th:text="${c.resultadoSenasa.etiqueta}">Conforme</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-primary" th:href="@{|${urlBase}/${c.id}|}">Ver</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

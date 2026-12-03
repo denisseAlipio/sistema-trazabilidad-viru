@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diagrama de despliegue – ViruTrace</title>
+<link rel="stylesheet" href="../../plantilla_diagramas.css">
+<style>
+  .seccion {
+    position: absolute; font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 15px; font-weight: 600;
+    letter-spacing: 1.4px; color: #4E7C76; text-transform: uppercase; white-space: nowrap;
+  }
+  .nodo { position: absolute; box-sizing: border-box; border: 1.6px solid #3E8E7F; background: #EEF7F3; padding: 12px 16px; }
+  .nodo.entorno { background: #FFFFFF; border-color: #5E9C93; }
+  .nodo .est { font-size: 12px; }
+  .nodo .nom { font-size: 19px; font-weight: 700; color: #0B3B36; margin-top: 1px; }
+  .nodo.entorno .nom { font-size: 17px; }
+  .nodo .det { font-size: 13px; color: #4A5A60; margin-top: 2px; }
+  .artefacto { position: absolute; box-sizing: border-box; background: #FFFFFF; border: 1.6px solid #2E8B7E;
+    border-radius: 3px; padding: 9px 14px; text-align: center; }
+  .artefacto .nom { font-size: 17px; font-weight: 700; color: #0B3B36; }
+  .artefacto .det { font-size: 12.5px; color: #4A5A60; margin-top: 2px; }
+  .doblez { position: absolute; right: 9px; top: 8px; }
+  .comp .nom { font-size: 16px; }
+  .usuarios { position: absolute; left: 76px; top: 556px; width: 470px; font-size: 13px; color: #4A5A60; line-height: 1.45; }
+  .usuarios b { color: #0B3B36; font-size: 13.5px; }
+  .nube-texto { position: absolute; left: 622px; top: 444px; width: 160px; text-align: center; z-index: 3; }
+  .nube-texto .nom { font-size: 16px; font-weight: 700; color: #33474E; }
+  .bajo-nube { position: absolute; left: 602px; top: 506px; width: 200px; text-align: center; font-size: 12.5px; color: #4A5A60; line-height: 1.35; }
+  .bajo-nube b { color: #24524C; }
+  .seguridad { position: absolute; left: 60px; top: 770px; width: 660px; height: 214px; box-sizing: border-box;
+    background: #FFFFFF; border: 1.4px solid #CFE3DE; border-left: 6px solid #2E8B7E; border-radius: 6px; padding: 16px 22px; }
+  .seguridad .t { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 18px; font-weight: 600; color: #0B3B36; }
+  .seguridad ul { margin: 10px 0 0; padding-left: 20px; font-size: 14px; color: #3A4A50; line-height: 1.7; }
+  .seguridad li b { color: #0B3B36; }
+</style>
+</head>
+<body>
+<!-- Diagrama de despliegue de la versión final de ViruTrace: dónde se ejecuta cada parte. -->
+<div class="titulo">Diagrama de despliegue</div>
+<div class="subtitulo">ViruTrace · nodos, entornos de ejecución y artefactos</div>
+
+<div class="seccion" style="left:60px;  top:212px;">Estación de trabajo</div>
+<div class="seccion" style="left:880px; top:108px;">Servidor de aplicación</div>
+<div class="seccion" style="left:1060px; top:716px;">Servidor de datos</div>
+
+<!-- ===== Equipo del usuario ===== -->
+<div class="nodo" style="left:60px; top:250px; width:500px; height:400px;" data-p="16" data-cara="#DCEFE8">
+  <div class="est">«device»</div>
+  <div class="nom">Equipo del usuario</div>
+  <div class="det">PC · laptop · tablet · celular (acceso vía web)</div>
+</div>
+<div class="nodo entorno" style="left:90px; top:350px; width:430px; height:180px;" data-p="12" data-cara="#EEF4F2">
+  <div class="est">«executionEnvironment»</div>
+  <div class="nom">Navegador web</div>
+  <div class="det">Chrome · Edge · Firefox</div>
+</div>
+<div class="artefacto" style="left:120px; top:432px; width:370px; height:74px;">
+  <div class="est">«artifact»</div>
+  <div class="nom">Interfaz web ViruTrace</div>
+  <div class="det">pantallas Thymeleaf según el rol</div>
+</div>
+<div class="usuarios"><b>Usuarios autorizados:</b><br>supervisor de packing, técnico de calidad,<br>jefe de despacho y administrador</div>
+
+<!-- ===== Red ===== -->
+<div class="nube-texto"><div class="est">«network»</div><div class="nom">Internet</div></div>
+<div class="bajo-nube"><b>Túnel Cloudflare</b><br>solo durante la demostración</div>
+
+<!-- ===== Servidor de aplicaciones ===== -->
+<div class="nodo" style="left:880px; top:146px; width:980px; height:504px;" data-p="18" data-cara="#DCEFE8">
+  <div class="est">«device»</div>
+  <div class="nom">Servidor de aplicaciones</div>
+  <div class="det">Windows 11 · ejecuta los servicios y procesos de ViruTrace</div>
+</div>
+<div class="nodo entorno" style="left:910px; top:252px; width:920px; height:372px;" data-p="12" data-cara="#EEF4F2">
+  <div class="est">«executionEnvironment»</div>
+  <div class="nom">Java 17 · Spring Boot 4 (Tomcat embebido)</div>
+  <div class="det">escucha solo en 127.0.0.1:8080 · el agente <i>cloudflared</i> publica la URL de demostración</div>
+</div>
+<div class="artefacto" style="left:1180px; top:340px; width:380px; height:70px;">
+  <div class="est">«artifact»</div>
+  <div class="nom">trazabilidad.jar</div>
+  <div class="det">aplicación web ViruTrace</div>
+</div>
+
+<div class="comp" style="left:935px;  top:430px; width:280px; height:80px;">
+  <div class="est">«component»<span class="pill">CU-01 · CU-02</span></div>
+  <div class="nom">Seguridad y acceso</div>
+  <div class="det">Spring Security · BCrypt · roles</div>
+</div>
+<div class="comp" style="left:1230px; top:430px; width:280px; height:80px;">
+  <div class="est">«component»<span class="pill">CU-03 a CU-07</span></div>
+  <div class="nom">Packing</div>
+  <div class="det">órdenes, cajas, QR e inventario</div>
+</div>
+<div class="comp" style="left:1525px; top:430px; width:280px; height:80px;">
+  <div class="est">«component»<span class="pill">CU-08 a CU-11</span></div>
+  <div class="nom">Calidad y certificación</div>
+  <div class="det">historial, certificado, inmovilización</div>
+</div>
+<div class="comp" style="left:935px;  top:524px; width:280px; height:80px;">
+  <div class="est">«component»<span class="pill">CU-12 · CU-13</span></div>
+  <div class="nom">Despacho Reefer</div>
+  <div class="det">manifiesto y parámetros del contenedor</div>
+</div>
+<div class="comp" style="left:1230px; top:524px; width:280px; height:80px;">
+  <div class="est">«component»<span class="pill">Administrador</span></div>
+  <div class="nom">Administración</div>
+  <div class="det">usuarios, catálogo y bitácora</div>
+</div>
+<div class="comp" style="left:1525px; top:524px; width:280px; height:80px;">
+  <div class="est">«component»<span class="pill">simulados</span></div>
+  <div class="nom">Servicios externos</div>
+  <div class="det">SENASA · correo en la consola</div>
+</div>
+
+<!-- ===== Servidor de base de datos ===== -->
+<div class="nodo" style="left:1060px; top:760px; width:800px; height:270px;" data-p="16" data-cara="#DCEFE8">
+  <div class="est">«device»</div>
+  <div class="nom">Servidor de base de datos</div>
+  <div class="det">en el prototipo: el mismo equipo (localhost)</div>
+</div>
+<div class="nodo entorno" style="left:1090px; top:862px; width:740px; height:146px;" data-p="12" data-cara="#EEF4F2">
+  <div class="est">«executionEnvironment»</div>
+  <div class="nom">Oracle Database 21c XE</div>
+  <div class="det">puerto 1521 · sin acceso desde internet</div>
+</div>
+<div class="artefacto" style="left:1440px; top:880px; width:370px; height:110px; padding-top:30px;">
+  <div class="est">«database»</div>
+  <div class="nom">Base de datos XEPDB1</div>
+  <div class="det">12 tablas · trigger de bitácora (RN-06)</div>
+</div>
+
+<!-- ===== Seguridad del despliegue ===== -->
+<div class="seguridad">
+  <div class="t">Seguridad del despliegue</div>
+  <ul>
+    <li>Credenciales de Oracle en <b>variables de entorno</b>, nunca en el código.</li>
+    <li>Contraseñas guardadas con <b>BCrypt</b>; bloqueo tras 3 intentos fallidos.</li>
+    <li>Tomcat escucha solo en <b>127.0.0.1</b>; Oracle (1521) no se expone a internet.</li>
+    <li>El túnel Cloudflare se abre <b>solo durante la demostración</b>.</li>
+    <li>Sin túnel, el sistema se usa en el mismo equipo: <b>http://localhost:8080</b>.</li>
+  </ul>
+</div>
+
+<!-- Etiquetas de conexiones -->
+<div class="etq fuerte sobre" style="left:784px; top:454px;">HTTPS · 443</div>
+<div class="etq fuerte sobre" style="left:1472px; top:686px;">TCP/IP · JDBC · 1521</div>
+
+<script src="../../plantilla_diagramas.js"></script>
+<script>
+  const s = lienzo(2);
+  nodos3D(s);
+  iconosComponente();
+
+  // Doblez de la esquina de cada artefacto
+  document.querySelectorAll(".artefacto").forEach(el => {
+    const i = document.createElementNS(NS, "svg");
+    i.setAttribute("class", "doblez"); i.setAttribute("width", 16); i.setAttribute("height", 19);
+    i.innerHTML = '<path d="M1.5,1.5 H10 L14.5,6 V17.5 H1.5 Z" fill="#fff" stroke="#2E8B7E" stroke-width="1.3"/>' +
+                  '<path d="M10,1.5 V6 H14.5" fill="none" stroke="#2E8B7E" stroke-width="1.3"/>';
+    el.appendChild(i);
+  });
+  // Cilindro pequeño dentro del artefacto de base de datos
+  cilindro(s, 1456, 896, 34, 40, 6);
+
+  // Nube «network»
+  const n = document.createElementNS(NS, "g");
+  n.innerHTML = '<path d="M640,496 A24,24 0 0 1 650,452 A32,32 0 0 1 704,424 A31,31 0 0 1 757,447 A26,26 0 0 1 764,496 Z" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8"/>';
+  s.appendChild(n);
+
+  // Conexiones
+  linea(s, [[560, 480], [643, 480]], { flecha: false, grosor: 2 });
+  linea(s, [[766, 480], [880, 480]], { flecha: false, grosor: 2 });
+  linea(s, [[1460, 650], [1460, 744]], { flecha: false, grosor: 2 });
+</script>
+</body>
+</html>

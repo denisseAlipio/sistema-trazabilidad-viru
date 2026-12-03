@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- PANEL DEL SUPERVISOR DE PACKING: lotes, stock, ordenes y registro de cajas. Datos: PanelController. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Panel del Supervisor de Packing', ~{::section})}">
+<body>
+<section>
+    <!-- Cabecera del espacio de trabajo, con las dos operaciones mas frecuentes -->
+    <div class="vt-espacio mb-4">
+        <div>
+            <h2 th:text="'Hola, ' + ${usuarioActual.nombres}">Hola</h2>
+            <p>Consulte el stock de los lotes, genere órdenes de packing y registre las cajas con su código QR.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" th:href="@{/packing/ordenes/nueva}"><i class="bi bi-clipboard-plus"></i>Nueva Orden</a>
+            <a class="btn btn-outline-primary" th:href="@{/packing/cajas}"><i class="bi bi-qr-code"></i>Registrar cajas</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/comunes :: indicadores(${indicadores})}"></div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-12 col-xl-8">
+            <!-- Trabajo en curso: ordenes Pendiente y En Proceso, no bloqueadas -->
+            <div class="vt-tarjeta">
+                <div class="cabecera">
+                    <h2>Mis órdenes activas</h2>
+                    <a th:href="@{/packing/ordenes}">Ver todas mis órdenes</a>
+                </div>
+                <div th:if="${#lists.isEmpty(ordenesActivas)}" class="vt-vacio">
+                    <i class="bi bi-clipboard"></i>No tiene órdenes activas. Genere una con «Nueva Orden».
+                </div>
+                <div th:unless="${#lists.isEmpty(ordenesActivas)}" class="table-responsive">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Lote</th>
+                            <th class="text-end">Saldo (kg)</th>
+                            <th>Avance</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${ordenesActivas}">
+                            <td><a class="vt-codigo" th:href="@{/packing/ordenes/{id}(id=${r.orden.id})}" th:text="${r.orden.codigoOrden}">OP</a></td>
+                            <td class="vt-codigo" th:text="${r.orden.lote.codigoLote}">L-000</td>
+                            <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.saldoKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            <td>
+                                <div class="vt-avance"><div th:style="'width:' + ${r.porcentajeAvance} + '%'"></div></div>
+                                <small class="vt-suave" th:text="${r.numeroCajas} + ' cajas'">0 cajas</small>
+                            </td>
+                            <td><th:block th:replace="~{fragments/comunes :: estadoOrden(${r.orden})}"/></td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary" th:href="@{/packing/ordenes/{id}/cajas/nueva(id=${r.orden.id})}"
+                                   title="Registrar caja"><i class="bi bi-qr-code"></i></a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="vt-tarjeta mt-4">
+                <div class="cabecera"><h2>Mi actividad reciente</h2></div>
+                <th:block th:replace="~{fragments/comunes :: actividad(${actividad})}"/>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="vt-tarjeta">
+                <div class="cabecera">
+                    <h2>Stock disponible por producto</h2>
+                    <a th:href="@{/packing/lotes}">Catálogo</a>
+                </div>
+                <div th:if="${#lists.isEmpty(stockPorProducto)}" class="vt-vacio">No hay productos registrados.</div>
+                <ul th:unless="${#lists.isEmpty(stockPorProducto)}" class="vt-actividad">
+                    <li th:each="fila : ${stockPorProducto}">
+                        <div class="texto">
+                            <strong th:text="${fila.nombreProducto}">Producto</strong>
+                            <small th:text="${fila.numeroLotes} + ' lotes habilitados'">0 lotes</small>
+                        </div>
+                        <span class="vt-numero fw-bold" th:text="${#numbers.formatDecimal(fila.disponibleKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+                <a class="vt-accion" th:href="@{/packing/lotes}">
+                    <i class="bi bi-box-seam"></i><span>Catálogo de lotes<small>Stock por fundo, variedad, calibre y fecha</small></span>
+                </a>
+                <a class="vt-accion" th:href="@{/packing/ordenes(estado='EN_PROCESO')}">
+                    <i class="bi bi-check2-circle"></i><span>Completar una orden<small>Órdenes En Proceso listas para cerrar</small></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

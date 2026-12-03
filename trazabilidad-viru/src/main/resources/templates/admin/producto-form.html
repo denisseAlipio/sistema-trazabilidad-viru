@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Formulario de producto. Sirve para registrar (no llega "producto") y para editar (si llega). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Producto', ~{::section})}">
+<body>
+<section>
+    <div class="vt-tarjeta" style="max-width: 640px">
+        <div class="cabecera">
+            <h2 th:text="${producto != null} ? 'Editar producto' : 'Nuevo producto'">Producto</h2>
+        </div>
+        <div class="cuerpo">
+            <form method="post"
+                  th:action="${producto != null} ? @{/admin/productos/{id}(id=${producto.id})} : @{/admin/productos}">
+                <div class="mb-3">
+                    <label class="form-label" for="nombre">Nombre</label>
+                    <input class="form-control" type="text" id="nombre" name="nombre" maxlength="80" required autofocus
+                           th:value="${producto != null} ? ${producto.nombre} : ${param.nombre}">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="descripcion">Descripción (opcional)</label>
+                    <textarea class="form-control" id="descripcion" name="descripcion" rows="2" maxlength="200"
+                              th:text="${producto != null} ? ${producto.descripcion} : ${param.descripcion}"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>Guardar producto</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/productos}">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,61 @@
+@startuml CU-10_Secuencia_Validar_Estado_Sanitario
+!include estilo.iuml
+title Diagrama de Secuencia – CU-10 Validar Estado Sanitario
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-10
+actor "Técnico de\nCalidad" as act
+boundary "i_principal" as ip
+boundary "i_certifi-\ncacion" as ic
+control "c_emitir\nCertificado" as cec
+control "c_validar\nEstado\nSanitario" as cves
+control "c_construir\nSolicitud" as ccs
+boundary "i_api\nSENASA" as ias
+actor "«Sistema\nExterno»\nSENASA" as sen
+control "c_procesar\nRespuesta" as cpr
+control "c_registrar\nBitacora" as crb
+entity "e_lote\nCosecha" as elc
+entity "e_credencial\nAPI" as ecr
+entity "e_bitacora" as ebi
+
+act -> ip : 1.0 emitirCertificado()
+activate ip
+ip -> ic : 1.1 abrir()
+activate ic
+deactivate ip
+
+act -> ic : 2.0 solicitarValidacion(id)
+ic -> cec : 2.1 emitir(lote)
+activate cec
+cec -> cves : 2.2 validarEstadoSanitario(lote)
+activate cves
+cves -> elc : 2.3 datos=getDatos():Lote
+activate elc
+deactivate elc
+cves -> ccs : 2.4 construirSolicitud(datos)
+activate ccs
+ccs -> ecr : 2.5 clave=getApiKey():String
+activate ecr
+deactivate ecr
+ccs -> ias : 2.6 enviar(solicitud)
+activate ias
+ias -> sen : 2.7 consultar(solicitud)
+activate sen
+sen -> ias : 2.8 responder(estado)
+deactivate sen
+deactivate ccs
+ias -> cpr : 2.9 procesarRespuesta(respuesta)
+activate cpr
+cpr -> crb : 2.10 registrar(evento)
+activate crb
+crb -> ebi : 2.11 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+deactivate cpr
+deactivate ias
+cves -> cec : 2.12 resultado(estado)
+deactivate cves
+cec -> ic : 2.13 mostrar(resultado)
+deactivate cec
+deactivate ic
+@enduml

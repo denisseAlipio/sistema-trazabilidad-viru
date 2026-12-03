@@ -1,0 +1,96 @@
+@startuml CU-09_Emitir_Certificado_de_Trazabilidad
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-09 – Emitir Certificado de Trazabilidad
+
+|Técnico de Calidad|
+|Sistema|
+|Base de Datos|
+
+|Técnico de Calidad|
+start
+:Seleccionar módulo «Certificación de Trazabilidad»
+y elegir «Emitir Certificado»;
+|Base de Datos|
+:Consultar lotes con órdenes completadas
+sin Certificado de Trazabilidad;
+|Sistema|
+if (¿Existen lotes pendientes de certificación?) then ([Sí])
+  :Mostrar lista de lotes pendientes;
+else ([No] FA-2.1)
+  :Mostrar «No hay lotes con órdenes completadas
+  pendientes de certificación»;
+  stop
+  note right: **Fin (Sin lotes)**
+endif
+|Técnico de Calidad|
+:Seleccionar lote a certificar;
+|Base de Datos|
+:Consultar resumen del lote (cajas, peso total,
+fundo, variedad, calibre, fecha de cosecha);
+|Sistema|
+:Mostrar resumen del lote;
+|Técnico de Calidad|
+:Verificar información y presionar
+«Solicitar Validación Fitosanitaria»;
+|Sistema|
+#FFE599:«include»
+CU-10 Validar Estado Sanitario;
+if (¿Resultado «Conforme»?) then ([No])
+  if (¿Resultado «No Conforme»?) then ([Sí] FA-7.1)
+    #FFE599:«extend»
+    CU-11 Inmovilizar Lote;
+    stop
+    note right: **Fin (Lote inmovilizado)**
+  else ([No: Sin Respuesta / Error técnico] FA-7.2)
+    |Base de Datos|
+    :Registrar intento de certificación
+    no concluido en bitácora;
+    |Sistema|
+    :Mostrar mensaje del error retornado por CU-10
+    (timeout: «No se obtuvo respuesta del sistema
+    de SENASA. Intente nuevamente en unos minutos»);
+    stop
+    note right: **Fin (Sin validación)**
+  endif
+else ([Sí])
+endif
+|Base de Datos|
+:Generar Certificado de Trazabilidad con ID único
+(cajas amparadas, resultado SENASA,
+fecha de emisión, Técnico emisor);
+|Sistema|
+if (¿Lote en estado «Inmovilizado»?) then ([Sí] revalidación)
+  |Base de Datos|
+  :Retirar estado «Inmovilizado» y
+  desbloquear órdenes del lote;
+else ([No])
+endif
+|Base de Datos|
+:Registrar emisión del certificado en bitácora
+(usuario, fecha, hora, IP);
+|Sistema|
+:Mostrar certificado con opción
+de impresión en PDF;
+stop
+note right: **Fin (Éxito)**
+
+legend bottom left
+  **Criterio de negocio – RN-02 Condicionalidad Fitosanitaria para el Despacho**
+  El Certificado de Trazabilidad solo se emite tras una validación fitosanitaria
+  «Conforme» de SENASA. Ante una no conformidad, el lote se inmoviliza; ante un
+  error técnico, el estado del lote no se altera.
+endlegend
+@enduml

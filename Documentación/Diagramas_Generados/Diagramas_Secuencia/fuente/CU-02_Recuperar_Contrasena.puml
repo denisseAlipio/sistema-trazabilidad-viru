@@ -1,0 +1,77 @@
+@startuml CU-02_Secuencia_Recuperar_Contrasena
+!include estilo.iuml
+title Diagrama de Secuencia – CU-02 Recuperar Contraseña
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-02
+actor "Usuario" as act
+boundary "i_inicio\nSesion" as iis
+boundary "i_recuperar\nContrasena" as irc
+control "c_validar\nCorreo" as cvco
+control "c_generar\nToken" as cgt
+control "c_enviar\nCorreo" as cec
+boundary "i_nueva\nContrasena" as inc
+control "c_validar\nToken" as cvt
+control "c_validar\nPolitica" as cvp
+control "c_actualizar\nContrasena" as cac
+control "c_registrar\nBitacora" as crb
+entity "e_usuario" as eus
+entity "e_token\nRecuperacion" as etk
+entity "e_bitacora" as ebi
+
+act -> iis : 1.0 olvidoContrasena()
+activate iis
+iis -> irc : 1.1 abrir()
+activate irc
+deactivate iis
+
+act -> irc : 2.0 enviar(correo)
+irc -> cvco : 2.1 validarCorreo(correo)
+activate cvco
+cvco -> eus : 2.2 u=buscarPorCorreo(correo):Usuario
+activate eus
+deactivate eus
+cvco -> cgt : 2.3 generarToken(u)
+activate cgt
+cgt -> etk : 2.4 guardar(token, expira)
+activate etk
+deactivate etk
+cgt -> cec : 2.5 enviarCorreo(correo, enlace)
+activate cec
+deactivate cec
+deactivate cgt
+cvco -> irc : 2.6 mostrar(mensaje)
+deactivate cvco
+deactivate irc
+
+act -> inc : 3.0 abrirEnlace(token)
+activate inc
+inc -> cvt : 3.1 validarToken(token):bool
+activate cvt
+cvt -> etk : 3.2 t=buscarVigente(token):Token
+activate etk
+deactivate etk
+cvt -> inc : 3.3 mostrarFormulario()
+deactivate cvt
+
+act -> inc : 4.0 guardar(clave, confirmacion)
+inc -> cvp : 4.1 validarPolitica(clave):bool
+activate cvp
+cvp -> cac : 4.2 actualizarContrasena(u, clave)
+activate cac
+cac -> eus : 4.3 cambiarClave(hash)
+activate eus
+deactivate eus
+cac -> etk : 4.4 invalidar()
+activate etk
+deactivate etk
+cac -> crb : 4.5 registrar(evento)
+activate crb
+crb -> ebi : 4.6 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+cac -> inc : 4.7 mostrar(mensaje)
+deactivate cac
+deactivate cvp
+deactivate inc
+@enduml

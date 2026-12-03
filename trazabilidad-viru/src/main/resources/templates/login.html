@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- CU-01 Iniciar Sesion. El formulario se envia a POST /login y lo procesa Spring Security. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión | ViruTrace</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/virutrace.css}">
+</head>
+<body class="vt-login">
+<main class="vt-login-marco">
+
+    <!-- Lado izquierdo: identidad del sistema -->
+    <div class="vt-login-marca">
+        <div class="d-flex align-items-center gap-3">
+            <span class="vt-logo"><i class="bi bi-box-seam-fill"></i></span>
+            <span class="fs-4 fw-bold text-white">ViruTrace</span>
+        </div>
+        <h1>Trazabilidad de exportaciones, del fundo al contenedor</h1>
+        <p>Sistema de Trazabilidad e Inventario para Exportaciones. Cada caja queda unida a su orden de packing y a su lote de cosecha.</p>
+        <ul class="vt-login-cadena">
+            <li>Lote de cosecha<small>Fundo, parcela, variedad y calibre</small></li>
+            <li>Orden de packing<small>Cantidad y presentación de empaque</small></li>
+            <li>Caja con código QR<small>Código único de trazabilidad</small></li>
+            <li>Certificado de trazabilidad<small>Tras la validación fitosanitaria</small></li>
+        </ul>
+    </div>
+
+    <!-- Lado derecho: formulario -->
+    <div class="vt-login-formulario">
+        <div class="vt-login-caja">
+            <h2 class="mb-1">Iniciar sesión</h2>
+            <p class="vt-suave mb-4">Ingrese con el usuario que le asignó el Administrador.</p>
+
+            <!-- CU-01, flujo 5.1 -->
+            <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                Usuario o contraseña incorrectos
+            </div>
+            <!-- CU-01, flujo 5.2 -->
+            <div th:if="${param.bloqueado}" class="alert alert-warning" role="alert">
+                Su cuenta se encuentra bloqueada temporalmente. Intente nuevamente en 15 minutos o contacte al Administrador
+            </div>
+            <div th:if="${param.salida}" class="alert alert-success" role="status">
+                Sesión cerrada correctamente.
+            </div>
+            <!-- CU-02, paso 10 -->
+            <div th:if="${param.recuperada}" class="alert alert-success" role="status">
+                Contraseña actualizada exitosamente
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Usuario</label>
+                    <input class="form-control" type="text" id="username" name="username"
+                           required autofocus autocomplete="username" maxlength="50">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Contraseña</label>
+                    <input class="form-control" type="password" id="password" name="password"
+                           required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right"></i>Iniciar Sesión
+                </button>
+            </form>
+
+            <!-- CU-01, flujo 5.3: se extiende a CU-02 Recuperar Contraseña -->
+            <p class="mt-4 mb-1">
+                <a th:href="@{/recuperar}">¿Olvidó su contraseña?</a>
+            </p>
+            <p class="vt-suave small mb-0">Prototipo académico con datos de prueba.</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+@startuml CU-02_Recuperar_Contrasena
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-02 – Recuperar Contraseña («extend» de CU-01)
+
+|Usuario|
+|Sistema|
+|Base de Datos|
+
+|Usuario|
+start
+:Seleccionar «¿Olvidó su contraseña?»
+en la pantalla de inicio de sesión;
+|Sistema|
+:Desplegar formulario de correo electrónico;
+|Usuario|
+:Ingresar correo electrónico
+y presionar «Enviar»;
+|Base de Datos|
+:Consultar correo en la base de datos de usuarios;
+|Sistema|
+if (¿Correo registrado?) then ([Sí])
+  :Generar token de recuperación
+  (vigencia 30 minutos);
+  |Base de Datos|
+  :Guardar token y fecha de expiración;
+  |Sistema|
+  :Enviar correo con enlace
+  de restablecimiento;
+  |Usuario|
+  :Acceder al enlace desde su correo;
+  |Base de Datos|
+  :Consultar token y fecha de expiración;
+  |Sistema|
+  if (¿Token vigente?) then ([Sí])
+    :Desplegar formulario de nueva contraseña
+    (con confirmación);
+    |Usuario|
+    repeat :Ingresar y confirmar nueva contraseña;
+      |Sistema|
+      :Validar política de seguridad
+      (mín. 8 caracteres, 1 mayúscula,
+      1 número, 1 carácter especial);
+    backward:Mostrar criterios incumplidos;
+    repeat while (¿Cumple la política?) is ([No] FA-9.1) not ([Sí])
+    |Base de Datos|
+    :Actualizar contraseña;
+    :Invalidar token de recuperación;
+    :Registrar cambio de contraseña en bitácora;
+    |Sistema|
+    :Redirigir a inicio de sesión con mensaje
+    «Contraseña actualizada exitosamente»;
+    stop
+    note right: **Fin (Éxito)**
+  else ([No] FA-6.1)
+    :Mostrar «El enlace de recuperación
+    ha expirado. Solicite uno nuevo»;
+    stop
+    note right: **Fin (Expirado)**
+  endif
+else ([No] FA-4.1)
+  :Mostrar «El correo ingresado no está
+  asociado a ninguna cuenta»;
+  stop
+  note right: **Fin (Rechazado)**
+endif
+
+legend bottom left
+  **Criterio de negocio – RN-06 Integridad de la Bitácora de Trazabilidad**
+  Todo cambio de contraseña se registra de forma inalterable con usuario,
+  fecha, hora e IP de origen. El token de recuperación es de un solo uso
+  y se invalida tras el cambio.
+endlegend
+@enduml

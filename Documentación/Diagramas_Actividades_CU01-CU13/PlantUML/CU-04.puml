@@ -1,0 +1,69 @@
+@startuml CU-04_Asignar_Codigo_QR_Barras
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-04 – Asignar Código QR/Barras («include» de CU-03)
+
+|Sistema|
+|Base de Datos|
+
+|Sistema|
+start
+:Recibir datos de la unidad desde CU-03
+(orden, lote, peso, empaque, presentación);
+|Base de Datos|
+:Consultar Orden de Packing y Lote de Cosecha;
+|Sistema|
+if (¿Orden vinculada al lote y en estado válido?) then ([Sí])
+else ([No] FA-2.1)
+  |Base de Datos|
+  :Registrar evento de rechazo en bitácora;
+  |Sistema|
+  :Retornar error de vinculación a CU-03;
+  stop
+  note right: **Fin (Rechazado)**
+endif
+repeat :Generar código único de trazabilidad;
+  |Base de Datos|
+  :Verificar existencia del código
+  en Registro de Cajas;
+  |Sistema|
+  if (¿Código ya existe?) then ([No])
+    break
+  else ([Sí] FA-4.1)
+    if (¿Se alcanzaron 3 intentos?) then ([Sí] FA-4.2)
+      |Base de Datos|
+      :Registrar error de generación en bitácora;
+      |Sistema|
+      :Retornar error de generación a CU-03;
+      stop
+      note right: **Fin (Error)**
+    else ([No])
+    endif
+  endif
+repeat while () is ([Regenerar] FA-4.1)
+:Asignar código a la unidad
+(vinculado a orden y lote);
+:Generar representación QR
+y código de barras;
+:Retornar código a CU-03;
+stop
+note right: **Fin (Éxito – retorna a CU-03)**
+
+legend bottom left
+  **Criterio de negocio – RN-01 Obligatoriedad de Trazabilidad de Origen**
+  Cada código QR/Barras es único e irrepetible y identifica a una sola caja/pallet,
+  vinculada a una única Orden de Packing y a un único Lote de Cosecha.
+endlegend
+@enduml

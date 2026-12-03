@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!-- RF-04: consulta del stock del Catalogo de Lotes con filtros. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Catálogo de lotes', ~{::section})}">
+<body>
+<section>
+    <!-- Filtros: se envian por GET, por eso quedan visibles en la direccion -->
+    <form class="vt-tarjeta mb-4" th:action="@{/packing/lotes}" method="get">
+        <div class="cuerpo">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="form-label" for="fundo">Fundo de origen</label>
+                    <input class="form-control" type="text" id="fundo" name="fundo" th:value="${param.fundo}">
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="form-label" for="variedad">Variedad</label>
+                    <input class="form-control" type="text" id="variedad" name="variedad" th:value="${param.variedad}">
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="form-label" for="calibre">Calibre</label>
+                    <input class="form-control" type="text" id="calibre" name="calibre" th:value="${param.calibre}">
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="form-label" for="fechaCosecha">Fecha de cosecha</label>
+                    <input class="form-control" type="date" id="fechaCosecha" name="fechaCosecha" th:value="${param.fechaCosecha}">
+                </div>
+                <div class="col-12 col-lg-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i>Filtrar</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/packing/lotes}">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="vt-tarjeta">
+        <div class="cabecera">
+            <h2>Stock por lote de cosecha</h2>
+            <span class="vt-suave" th:text="${#lists.size(lotes)} + (${#lists.size(lotes)} == 1 ? ' lote' : ' lotes')">0 lotes</span>
+        </div>
+        <div th:if="${#lists.isEmpty(lotes)}" class="vt-vacio">
+            <i class="bi bi-search"></i>No se encontraron lotes para los filtros seleccionados.
+        </div>
+        <div th:unless="${#lists.isEmpty(lotes)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Lote</th>
+                    <th>Producto</th>
+                    <th>Fundo y parcela</th>
+                    <th>Variedad</th>
+                    <th>Calibre</th>
+                    <th>Cosecha</th>
+                    <th class="text-end">Stock actual (kg)</th>
+                    <th class="text-end">Comprometido (kg)</th>
+                    <th class="text-end">Disponible (kg)</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${lotes}">
+                    <td class="vt-codigo" th:text="${r.lote.codigoLote}">L-000</td>
+                    <td th:text="${r.lote.producto.nombre}">Producto</td>
+                    <td>
+                        <span th:text="${r.lote.fundo}">Fundo</span><br>
+                        <small class="vt-suave" th:text="${r.lote.parcela}">Parcela</small>
+                    </td>
+                    <td th:text="${r.lote.variedad}">Variedad</td>
+                    <td th:text="${r.lote.calibre}">Calibre</td>
+                    <td class="vt-numero" th:text="${#temporals.format(r.lote.fechaCosecha, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.lote.stockActualKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.comprometidoKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td class="text-end vt-numero fw-bold" th:text="${#numbers.formatDecimal(r.disponibleKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td>
+                        <th:block th:replace="~{fragments/comunes :: estadoLote(${r.lote})}"/>
+                        <span th:if="${r.certificado}" class="vt-estado proceso">Certificado</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:if="${r.lote.estado.name() == 'HABILITADO' and r.conStock}" class="btn btn-outline-primary"
+                           th:href="@{/packing/ordenes/nueva(idLote=${r.lote.id})}">
+                            <i class="bi bi-plus-lg"></i>Generar orden
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="vt-suave small mt-3">
+        Disponible = stock actual menos las cantidades de las órdenes Pendiente y En Proceso del lote.
+    </p>
+</section>
+</body>
+</html>

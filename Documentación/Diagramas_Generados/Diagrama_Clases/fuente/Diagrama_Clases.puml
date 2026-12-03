@@ -1,0 +1,221 @@
+@startuml Diagrama_de_Clases_ViruTrace
+!include ../../estilo_estructural.iuml
+title Diagrama de Clases – ViruTrace (versión final)
+skinparam linetype polyline
+skinparam nodesep 55
+skinparam ranksep 90
+
+' Clases del dominio = entidades e_… de los diagramas de colaboración.
+' Los métodos son los mensajes que reciben en los diagramas de secuencia.
+
+class Usuario {
+  - id : Long
+  - username : String
+  - email : String
+  - nombres : String
+  - apellidos : String
+  - passwordHash : String
+  - rol : Rol
+  - activo : boolean
+  - intentosFallidos : int
+  - bloqueadoHasta : LocalDateTime
+  - fechaCreacion : LocalDateTime
+  --
+  + estaBloqueado() : boolean
+  + registrarIntentoFallido() : void
+  + reiniciarIntentos() : void
+  + cambiarClave(hash : String) : void
+}
+
+class TokenRecuperacion {
+  - id : Long
+  - tokenHash : String
+  - fechaCreacion : LocalDateTime
+  - fechaExpiracion : LocalDateTime
+  - usado : boolean
+  --
+  + estaVigente(ahora : LocalDateTime) : boolean
+  + invalidar() : void
+}
+
+class Bitacora {
+  - id : Long
+  - fechaHora : LocalDateTime
+  - ipOrigen : String
+  - accion : String
+  - entidad : String
+  - idEntidad : Long
+  - detalle : String
+  - resultado : String
+  --
+  + isExitoso() : boolean
+}
+
+class Producto {
+  - id : Long
+  - nombre : String
+  - descripcion : String
+}
+
+class ProtocoloFrio {
+  - id : Long
+  - temperaturaMinC : BigDecimal
+  - temperaturaMaxC : BigDecimal
+  - humedadMinPct : BigDecimal
+  - humedadMaxPct : BigDecimal
+  - referencial : boolean
+  --
+  + temperaturaEnRango(t : BigDecimal) : boolean
+  + humedadEnRango(h : BigDecimal) : boolean
+}
+
+class LoteCosecha {
+  - id : Long
+  - codigoLote : String
+  - codigoProductor : String
+  - fundo : String
+  - parcela : String
+  - variedad : String
+  - calibre : String
+  - fechaCosecha : LocalDate
+  - pesoInicialKg : BigDecimal
+  - stockActualKg : BigDecimal
+  - estado : EstadoLote
+  - motivoInmovilizacion : String
+  - fechaUltimaNoConformidad : LocalDateTime
+  --
+  + descontarStock(peso : BigDecimal) : void
+  + inmovilizar(motivo : String) : void
+  + levantarInmovilizacion() : void
+  + marcarDespachado(m : ManifiestoCarga) : void
+  + estaInmovilizado() : boolean
+}
+
+class OrdenPacking {
+  - id : Long
+  - codigoOrden : String
+  - cantidadKg : BigDecimal
+  - presentacion : String
+  - observaciones : String
+  - estado : EstadoOrden
+  - bloqueada : boolean
+  - fechaCreacion : LocalDateTime
+  - fechaCompletado : LocalDateTime
+  --
+  + cambiarEstado(e : EstadoOrden) : void
+  + bloquear() : void
+  + desbloquear() : void
+  + estaActiva() : boolean
+}
+
+class Caja {
+  - id : Long
+  - codigoTrazabilidad : String
+  - tipoUnidad : TipoUnidad
+  - pesoNetoKg : BigDecimal
+  - tipoEmpaque : String
+  - presentacion : String
+  - fechaHoraRegistro : LocalDateTime
+  --
+  + estaAmparada() : boolean
+}
+
+class CertificadoTrazabilidad {
+  - id : Long
+  - codigoCertificado : String
+  - fechaEmision : LocalDateTime
+  - resultadoSenasa : ResultadoValidacion
+  - totalCajas : int
+  - pesoTotalKg : BigDecimal
+}
+
+class CertificadoFitosanitario {
+  - id : Long
+  - numeroCertificado : String
+  - fechaEmision : LocalDate
+  - fechaVencimiento : LocalDate
+  - estado : EstadoCertificadoFito
+  - codigoConsultaRemota : String
+  --
+  + estaVigente(hoy : LocalDate) : boolean
+}
+
+class ContenedorReefer {
+  - id : Long
+  - numeroContenedor : String
+  - temperaturaSetPointC : BigDecimal
+  - humedadRelativaPct : BigDecimal
+  - numeroPrecinto : String
+  - fechaRegistro : LocalDateTime
+}
+
+class ManifiestoCarga {
+  - id : Long
+  - codigoManifiesto : String
+  - fechaEmision : LocalDateTime
+  - totalLotes : int
+  - pesoTotalKg : BigDecimal
+  - bloqueado : boolean
+  --
+  + bloquear() : void
+}
+
+package "Enumeraciones" <<Rectangle>> {
+  enum Rol {
+    SUPERVISOR_PACKING
+    TECNICO_CALIDAD
+    JEFE_DESPACHO
+    ADMINISTRADOR
+  }
+  enum EstadoLote {
+    HABILITADO
+    INMOVILIZADO
+    DESPACHADO
+  }
+  enum EstadoOrden {
+    PENDIENTE
+    EN_PROCESO
+    COMPLETADO
+  }
+  enum TipoUnidad {
+    CAJA
+    PALLET
+  }
+  enum ResultadoValidacion {
+    CONFORME
+    NO_CONFORME
+    SIN_RESPUESTA
+    ERROR_CONEXION
+    ERROR_AUTENTICACION
+  }
+  enum EstadoCertificadoFito {
+    VIGENTE
+    EXPIRADO
+    REVOCADO
+  }
+}
+
+' --- Relaciones (con dirección para que el diagrama quede horizontal) ---
+' Fila 1: seguridad          Fila 2: operación         Fila 3: lote y catálogo
+TokenRecuperacion "0..*" -right- "1" Usuario : solicita <
+Usuario "0..1" -right- "0..*" Bitacora : realiza >
+Bitacora -[hidden]right- Enumeraciones
+
+Usuario "1" -down- "0..*" OrdenPacking : genera >
+Usuario "1" -down- "0..*" Caja : registra >
+Usuario "1" -down- "0..*" CertificadoTrazabilidad : emite >
+Usuario "1" -down- "0..*" ManifiestoCarga : genera >
+
+Caja "0..*" -left-* "1" OrdenPacking : contiene <
+CertificadoTrazabilidad "0..1" -left- "0..*" Caja : ampara >
+ManifiestoCarga "1" -right- "1" ContenedorReefer : transporta >
+
+LoteCosecha "1" -up- "0..*" OrdenPacking : origina >
+LoteCosecha "1" -up- "0..1" CertificadoTrazabilidad : certifica <
+ManifiestoCarga "0..1" -down- "1..*" LoteCosecha : despacha >
+LoteCosecha "0..*" -right- "1" Producto : clasifica <
+CertificadoFitosanitario "0..1" -right- "1" LoteCosecha : respalda >
+Producto "1" -right- "0..1" ProtocoloFrio : define >
+ContenedorReefer "0..*" -down- "1" ProtocoloFrio : cumple >
+
+@enduml

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Modulo "Ordenes de Packing": lista de ordenes del supervisor (CU-05 paso 1, CU-06 paso 1). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Órdenes de packing', ~{::section})}">
+<body>
+<section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <!-- Filtro por estado -->
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn" th:classappend="${estadoElegido == null ? 'btn-primary' : 'btn-outline-primary'}"
+               th:href="@{/packing/ordenes}">Todas</a>
+            <a th:each="e : ${estados}" class="btn"
+               th:classappend="${estadoElegido == e ? 'btn-primary' : 'btn-outline-primary'}"
+               th:href="@{/packing/ordenes(estado=${e.name()})}" th:text="${e.etiqueta}">Estado</a>
+        </div>
+        <a class="btn btn-primary" th:href="@{/packing/ordenes/nueva}"><i class="bi bi-plus-lg"></i>Nueva Orden</a>
+    </div>
+
+    <div class="vt-tarjeta">
+        <div th:if="${#lists.isEmpty(ordenes)}" class="vt-vacio">
+            <i class="bi bi-clipboard"></i>
+            <!-- CU-06, flujo alterno 2.1 -->
+            <span th:if="${estadoElegido != null and estadoElegido.name() == 'EN_PROCESO'}">No existen órdenes de packing en proceso actualmente</span>
+            <span th:unless="${estadoElegido != null and estadoElegido.name() == 'EN_PROCESO'}">No hay órdenes para mostrar. Genere una con el botón «Nueva Orden».</span>
+        </div>
+        <div th:unless="${#lists.isEmpty(ordenes)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Orden</th>
+                    <th>Lote</th>
+                    <th>Presentación</th>
+                    <th class="text-end">Cantidad (kg)</th>
+                    <th class="text-end">Empacado (kg)</th>
+                    <th class="text-end">Saldo (kg)</th>
+                    <th>Avance</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${ordenes}">
+                    <td class="vt-codigo" th:text="${r.orden.codigoOrden}">OP-0000</td>
+                    <td>
+                        <span class="vt-codigo" th:text="${r.orden.lote.codigoLote}">L-000</span><br>
+                        <small class="vt-suave" th:text="${r.orden.lote.producto.nombre}">Producto</small>
+                    </td>
+                    <td th:text="${r.orden.presentacion}">Presentación</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.orden.cantidadKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.pesoEmpacadoKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.saldoKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td>
+                        <div class="vt-avance"><div th:style="'width:' + ${r.porcentajeAvance} + '%'"></div></div>
+                        <small class="vt-suave" th:text="${r.numeroCajas} + ' cajas'">0 cajas</small>
+                    </td>
+                    <td><th:block th:replace="~{fragments/comunes :: estadoOrden(${r.orden})}"/></td>
+                    <td class="text-end text-nowrap">
+                        <a th:if="${r.orden.estaActiva() and !r.orden.bloqueada}" class="btn btn-outline-primary"
+                           th:href="@{/packing/ordenes/{id}/cajas/nueva(id=${r.orden.id})}" title="Registrar caja">
+                            <i class="bi bi-qr-code"></i><span class="d-none d-xl-inline">Registrar caja</span>
+                        </a>
+                        <a class="btn btn-outline-secondary" th:href="@{/packing/ordenes/{id}(id=${r.orden.id})}">Ver</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

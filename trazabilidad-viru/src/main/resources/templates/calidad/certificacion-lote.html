@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- CU-09, pasos 4 y 5: resumen del lote y boton "Solicitar Validacion Fitosanitaria". -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Emitir certificado', ~{::section})}">
+<body>
+<section th:with="lote=${resumen.lote}">
+    <div class="vt-tarjeta" style="max-width: 900px">
+        <div class="cabecera">
+            <h2>Lote <span class="vt-codigo" th:text="${lote.codigoLote}">L-000</span></h2>
+            <th:block th:replace="~{fragments/comunes :: estadoLote(${lote})}"/>
+        </div>
+        <div class="cuerpo">
+            <!-- Revalidacion de un lote inmovilizado -->
+            <div th:if="${lote.estaInmovilizado()}" class="alert alert-warning">
+                <strong>Lote inmovilizado, pendiente de revalidación.</strong>
+                <span th:text="${lote.motivoInmovilizacion}">Motivo</span>.
+                Última no conformidad:
+                <span th:text="${#temporals.format(lote.fechaUltimaNoConformidad, 'dd/MM/yyyy HH:mm')}">fecha</span>.
+                Una validación conforme levantará la inmovilización.
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-6"><div class="vt-indicador"><span class="icono"><i class="bi bi-boxes"></i></span><span><span class="valor d-block" th:text="${resumen.numeroCajas}">0</span><span class="nombre d-block">Cajas y pallets por amparar</span></span></div></div>
+                <div class="col-6"><div class="vt-indicador"><span class="icono"><i class="bi bi-speedometer"></i></span><span><span class="valor d-block" th:text="${#numbers.formatDecimal(resumen.pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0</span><span class="nombre d-block">Peso total (kg)</span></span></div></div>
+            </div>
+
+            <dl class="row mb-3">
+                <div class="col-6 col-md-4 vt-dato"><dt>Producto</dt><dd th:text="${lote.producto.nombre}">Producto</dd></div>
+                <div class="col-6 col-md-4 vt-dato"><dt>Fundo de origen</dt><dd th:text="${lote.fundo}">Fundo</dd></div>
+                <div class="col-6 col-md-4 vt-dato"><dt>Variedad</dt><dd th:text="${lote.variedad}">Variedad</dd></div>
+                <div class="col-6 col-md-4 vt-dato"><dt>Calibre</dt><dd th:text="${lote.calibre}">Calibre</dd></div>
+                <div class="col-6 col-md-4 vt-dato"><dt>Fecha de cosecha</dt><dd th:text="${#temporals.format(lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</dd></div>
+                <div class="col-6 col-md-4 vt-dato"><dt>Código de productor</dt><dd th:text="${lote.codigoProductor}">Productor</dd></div>
+            </dl>
+
+            <div class="alert alert-info">
+                Al solicitar la validación, el sistema consulta el estado sanitario del lote. Si la respuesta es
+                «Conforme» se emite el certificado; si es «No Conforme» el lote queda inmovilizado.
+                En este prototipo la respuesta de SENASA es <strong>simulada</strong>.
+            </div>
+
+            <form th:action="@{/calidad/certificacion/{id}/validar(id=${lote.id})}" method="post" class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary" th:disabled="${resumen.numeroCajas == 0}">
+                    <i class="bi bi-shield-check"></i>Solicitar Validación Fitosanitaria
+                </button>
+                <a class="btn btn-outline-secondary" th:href="@{/calidad/certificacion}">Volver a la lista</a>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

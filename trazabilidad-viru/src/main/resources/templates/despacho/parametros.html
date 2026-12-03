@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!-- i_parametrosReefer. CU-13 Registrar Parametros Reefer (incluido en CU-12) y boton para generar el manifiesto. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Parámetros del Contenedor Reefer', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4">
+        <!-- Resumen del despacho -->
+        <div class="col-12 col-xl-5">
+            <div class="vt-tarjeta">
+                <div class="cabecera"><h2>Despacho en preparación</h2></div>
+                <dl class="row mb-2">
+                    <div class="col-6 vt-dato"><dt>Contenedor</dt><dd class="vt-codigo" th:text="${numeroContenedor}">CONT</dd></div>
+                    <div class="col-6 vt-dato"><dt>Producto</dt><dd th:text="${producto.nombre}">Producto</dd></div>
+                </dl>
+                <table class="table table-sm mb-2">
+                    <thead><tr><th>Lote</th><th>Certificado</th><th class="text-end">Peso (kg)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="lote : ${lotes}">
+                        <td class="vt-codigo" th:text="${lote.codigoLote}">L-000</td>
+                        <td class="vt-codigo" th:text="${certificados[lote.id].codigoCertificado}">CT</td>
+                        <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(certificados[lote.id].pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p class="vt-suave small mb-0"><i class="bi bi-patch-check"></i>
+                    Vigencia del Certificado Fitosanitario confirmada por SENASA (simulado).</p>
+            </div>
+
+            <!-- CU-13, paso 2: rangos permitidos del producto -->
+            <div class="vt-tarjeta mt-4">
+                <div class="cabecera"><h2>Rangos permitidos</h2></div>
+                <dl class="row mb-1">
+                    <div class="col-6 vt-dato"><dt>Temperatura Set Point</dt>
+                        <dd th:text="${#numbers.formatDecimal(protocolo.temperaturaMinC, 1, 2, 'POINT')} + ' °C – ' + ${#numbers.formatDecimal(protocolo.temperaturaMaxC, 1, 2, 'POINT')} + ' °C'">0 °C</dd></div>
+                    <div class="col-6 vt-dato"><dt>Humedad Relativa</dt>
+                        <dd th:text="${#numbers.formatDecimal(protocolo.humedadMinPct, 1, 2, 'POINT')} + ' % – ' + ${#numbers.formatDecimal(protocolo.humedadMaxPct, 1, 2, 'POINT')} + ' %'">0 %</dd></div>
+                </dl>
+                <p th:if="${protocolo.referencial}" class="vt-suave small mb-0">
+                    Valores referenciales del prototipo, configurados por el Administrador. No son datos oficiales de Virú S.A.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-7">
+            <!-- CU-13, pasos 3 a 7: formulario (se oculta cuando ya se registraron los parametros) -->
+            <div th:if="${contenedor == null}" class="vt-tarjeta">
+                <div class="cabecera"><h2>Parámetros del Contenedor Reefer</h2></div>
+                <form th:action="@{/despacho/reefer/parametros/registrar}" method="post">
+                    <input type="hidden" name="lotes" th:each="lote : ${lotes}" th:value="${lote.id}">
+                    <input type="hidden" name="numeroContenedor" th:value="${numeroContenedor}">
+                    <div class="mb-3">
+                        <label class="form-label" for="temperatura">Temperatura Set Point (°C)</label>
+                        <input class="form-control" type="number" step="0.01" min="-40" max="40" id="temperatura"
+                               name="temperatura" th:value="${temperatura}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="humedad">Humedad Relativa (%)</label>
+                        <input class="form-control" type="number" step="0.01" min="0" max="100" id="humedad"
+                               name="humedad" th:value="${humedad}" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="precinto">Número de precinto de aduanas</label>
+                        <input class="form-control" type="text" id="precinto" name="precinto"
+                               th:value="${precinto}" maxlength="30">
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle"></i>Registrar parámetros</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/despacho/reefer}">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- CU-13, paso 7 (3.10 habilitarManifiesto) y CU-12, paso 7 -->
+            <div th:if="${contenedor != null}" class="vt-tarjeta">
+                <div class="cabecera"><h2>Parámetros registrados</h2></div>
+                <dl class="row">
+                    <div class="col-6 col-md-3 vt-dato"><dt>Contenedor</dt><dd class="vt-codigo" th:text="${contenedor.numeroContenedor}">C</dd></div>
+                    <div class="col-6 col-md-3 vt-dato"><dt>Set point</dt><dd th:text="${#numbers.formatDecimal(contenedor.temperaturaSetPointC, 1, 2, 'POINT')} + ' °C'">0</dd></div>
+                    <div class="col-6 col-md-3 vt-dato"><dt>Humedad</dt><dd th:text="${#numbers.formatDecimal(contenedor.humedadRelativaPct, 1, 2, 'POINT')} + ' %'">0</dd></div>
+                    <div class="col-6 col-md-3 vt-dato"><dt>Precinto</dt><dd class="vt-codigo" th:text="${contenedor.numeroPrecinto}">P</dd></div>
+                </dl>
+                <form th:action="@{/despacho/manifiestos}" method="post">
+                    <input type="hidden" name="lotes" th:each="lote : ${lotes}" th:value="${lote.id}">
+                    <input type="hidden" name="idContenedor" th:value="${contenedor.id}">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-file-earmark-check"></i>Generar Manifiesto de Carga</button>
+                </form>
+                <p class="vt-suave small mt-3 mb-0">Al generarlo, el manifiesto queda bloqueado y los lotes pasan a «Despachado».</p>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

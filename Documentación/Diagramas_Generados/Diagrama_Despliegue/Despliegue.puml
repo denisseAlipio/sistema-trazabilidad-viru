@@ -1,0 +1,86 @@
+@startuml Despliegue
+' Diagrama de despliegue - ViruTrace (seccion 4.2 del informe)
+!pragma layout smetana
+left to right direction
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #1F3864
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #1F3864
+skinparam node {
+  BackgroundColor #F3F7FB
+  BorderColor #1F3864
+  FontSize 12
+  StereotypeFontSize 11
+}
+skinparam node<<externo>> {
+  BackgroundColor #EFEFEF
+  BorderStyle dashed
+}
+skinparam node<<propuesta>> {
+  BackgroundColor #FFFFFF
+  BorderStyle dashed
+  BorderColor #7F7F7F
+  FontColor #595959
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+}
+skinparam database {
+  BackgroundColor #D9EAD3
+  BorderColor #1F3864
+}
+skinparam note {
+  BackgroundColor #FFF9DB
+  BorderColor #B7950B
+  FontSize 11
+}
+hide stereotype
+skinparam legend {
+  BackgroundColor #F7F7F7
+  BorderColor #1F3864
+  FontSize 11
+}
+
+title Diagrama de Despliegue – ViruTrace
+
+node "<<device>>\nPC o tablet de planta" as Cliente {
+  node "<<execution environment>>\nNavegador web" as Navegador {
+    artifact "Interfaz ViruTrace\n(HTML, CSS, Bootstrap)" as UI
+  }
+}
+
+node "<<device>>\nServidor de aplicaciones" as ServidorApp {
+  node "<<execution environment>>\nMáquina virtual Java 17" as JVM {
+    artifact "trazabilidad.jar\n(Spring Boot + Tomcat embebido)" as Jar
+  }
+}
+
+node "<<device>>\nServidor de base de datos" as ServidorBD {
+  database "PostgreSQL" as PG {
+    artifact "Base de datos virutrace\n(10 tablas)" as Esquema
+  }
+}
+
+node "<<sistema externo>>\nSENASA" as Senasa <<externo>> {
+  artifact "Servicio de validación\nfitosanitaria (API REST)" as ApiSenasa
+}
+
+node "<<device>>\nRéplica y respaldos de la base de datos" as Replica <<propuesta>>
+
+UI --> Jar : HTTP / HTTPS\npuerto 8080
+Jar --> Esquema : JDBC\nTCP 5432
+Jar ..> ApiSenasa : HTTPS – REST / JSON\n(integración pendiente)
+Esquema ..> Replica : replicación y respaldo\ncada 6 h (RNF-05)
+
+legend bottom left
+  **Notas**
+  • Prototipo académico: el servidor de aplicaciones y el de base de datos se ejecutan en un mismo equipo (localhost).
+  • La comunicación con SENASA está simulada dentro de //trazabilidad.jar//; el nodo SENASA representa la integración futura (RF-11, RNF-07).
+  • El nodo de réplica y respaldos (línea discontinua gris) es la propuesta para producción que atendería RNF-05; no forma parte del prototipo.
+endlegend
+@enduml

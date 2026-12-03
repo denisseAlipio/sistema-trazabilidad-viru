@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!-- i_nuevaContrasena. CU-02, pasos 7 a 9: nueva contrasena con confirmacion. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nueva contraseña | ViruTrace</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/virutrace.css}">
+</head>
+<body class="vt-login">
+<main class="vt-login-marco">
+    <div class="vt-login-marca">
+        <div class="d-flex align-items-center gap-3">
+            <span class="vt-logo"><i class="bi bi-box-seam-fill"></i></span>
+            <span class="fs-4 fw-bold text-white">ViruTrace</span>
+        </div>
+        <h1>Cree una nueva contraseña</h1>
+        <ul class="vt-login-cadena">
+            <li>Mínimo 8 caracteres</li>
+            <li>Al menos una mayúscula</li>
+            <li>Al menos un número</li>
+            <li>Al menos un carácter especial</li>
+        </ul>
+    </div>
+
+    <div class="vt-login-formulario">
+        <div class="vt-login-caja">
+            <h2 class="mb-1">Nueva contraseña</h2>
+            <p class="vt-suave mb-4">Ingrese y confirme su nueva contraseña.</p>
+
+            <!-- Flujo 9.1: criterios incumplidos -->
+            <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}">Error</div>
+
+            <form th:action="@{/recuperar/nueva}" method="post">
+                <input type="hidden" name="token" th:value="${token}">
+                <div class="mb-3">
+                    <label class="form-label" for="clave">Nueva contraseña</label>
+                    <input class="form-control" type="password" id="clave" name="clave"
+                           required autofocus autocomplete="new-password" maxlength="100">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="confirmacion">Confirmar contraseña</label>
+                    <input class="form-control" type="password" id="confirmacion" name="confirmacion"
+                           required autocomplete="new-password" maxlength="100">
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-shield-lock"></i>Guardar contraseña</button>
+            </form>
+
+            <p class="mt-4 mb-0"><a th:href="@{/login}"><i class="bi bi-arrow-left"></i> Volver al inicio de sesión</a></p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

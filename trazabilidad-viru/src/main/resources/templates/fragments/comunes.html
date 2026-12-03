@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+    FRAGMENTOS REUTILIZABLES. Un fragmento es un trozo de HTML con nombre que
+    otras pantallas insertan con th:replace, para no repetir el mismo codigo.
+    Ejemplo de uso:
+        <th:block th:replace="~{fragments/comunes :: estadoOrden(${orden})}"/>
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Estado de una orden de packing (y aviso si esta bloqueada) -->
+<th:block th:fragment="estadoOrden(orden)">
+    <span class="vt-estado"
+          th:classappend="${orden.estado.name() == 'PENDIENTE' ? 'espera' : (orden.estado.name() == 'EN_PROCESO' ? 'proceso' : 'ok')}"
+          th:text="${orden.estado.etiqueta}">Estado</span>
+    <span th:if="${orden.bloqueada}" class="vt-estado riesgo"><i class="bi bi-lock-fill"></i>Bloqueada</span>
+</th:block>
+
+<!-- Estado de un lote -->
+<th:block th:fragment="estadoLote(lote)">
+    <span class="vt-estado" th:classappend="${lote.estaInmovilizado() ? 'riesgo' : (lote.estado.name() == 'DESPACHADO' ? 'espera' : 'ok')}"
+          th:text="${lote.estado.etiqueta}">Estado</span>
+</th:block>
+
+<!-- Tarjetas de indicadores del panel (los valores vienen de PanelService) -->
+<div th:fragment="indicadores(lista)" class="row g-3">
+    <div class="col-12 col-sm-6 col-xl-4" th:each="ind : ${lista}">
+        <a class="vt-indicador" th:classappend="${ind.alerta ? 'alerta' : ''}"
+           th:href="${ind.url != null} ? @{${ind.url}}">
+            <span class="icono"><i class="bi" th:classappend="${ind.icono}"></i></span>
+            <span>
+                <span class="valor d-block" th:text="${ind.valor}">0</span>
+                <span class="nombre d-block" th:text="${ind.nombre}">Indicador</span>
+            </span>
+        </a>
+    </div>
+</div>
+
+<!-- Lista de actividad reciente (registros de la bitacora) -->
+<th:block th:fragment="actividad(registros)">
+    <div th:if="${#lists.isEmpty(registros)}" class="vt-vacio">
+        <i class="bi bi-clock-history"></i>Todavía no hay movimientos registrados.
+    </div>
+    <ul th:unless="${#lists.isEmpty(registros)}" class="vt-actividad">
+        <li th:each="reg : ${registros}">
+            <span class="punto" th:classappend="${reg.exitoso ? '' : 'fallo'}"></span>
+            <div class="texto">
+                <span th:text="${reg.detalle}">Detalle del movimiento</span>
+                <small th:text="${#temporals.format(reg.fechaHora, 'dd/MM/yyyy HH:mm')} + (${reg.usuario != null} ? ', ' + ${reg.usuario.username} : '')">fecha, usuario</small>
+            </div>
+        </li>
+    </ul>
+</th:block>
+
+</body>
+</html>

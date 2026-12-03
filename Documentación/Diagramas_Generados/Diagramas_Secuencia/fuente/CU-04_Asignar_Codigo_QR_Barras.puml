@@ -1,0 +1,63 @@
+@startuml CU-04_Secuencia_Asignar_Codigo_QR_Barras
+!include estilo.iuml
+title Diagrama de Secuencia – CU-04 Asignar Código QR/Barras
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-04
+actor "Supervisor\nde Packing" as act
+boundary "i_principal" as ip
+boundary "i_registro\nCajas" as irc
+control "c_registrar\nCaja" as crc
+control "c_asignar\nCodigo QR" as caq
+control "c_validar\nVinculacion" as cvv
+control "c_generar\nCodigo" as cgc
+control "c_verificar\nUnicidad" as cvu
+control "c_generar\nRepresen-\ntacion" as cgr
+control "c_registrar\nBitacora" as crb
+entity "e_orden\nPacking" as eop
+entity "e_lote\nCosecha" as elc
+entity "e_registro\nCajas" as erc
+entity "e_bitacora" as ebi
+
+act -> ip : 1.0 registrarCajas()
+activate ip
+ip -> irc : 1.1 abrir()
+activate irc
+deactivate ip
+
+act -> irc : 2.0 registrarCaja(caja)
+irc -> crc : 2.1 registrar(caja)
+activate crc
+crc -> caq : 2.2 cod=asignarCodigoQR(caja):String
+activate caq
+caq -> cvv : 2.3 validarVinculacion(orden):bool
+activate cvv
+cvv -> eop : 2.4 estado=getEstado()
+activate eop
+deactivate eop
+cvv -> elc : 2.5 lote=getLote():Lote
+activate elc
+deactivate elc
+deactivate cvv
+caq -> cgc : 2.6 cod=generarCodigo():String
+activate cgc
+cgc -> cvu : 2.7 verificarUnicidad(cod):bool
+activate cvu
+cvu -> erc : 2.8 existe=existeCodigo(cod):bool
+activate erc
+deactivate erc
+deactivate cvu
+deactivate cgc
+caq -> cgr : 2.9 generarRepresentacion(cod)
+activate cgr
+deactivate cgr
+caq -> crb : 2.10 registrar(evento)
+activate crb
+crb -> ebi : 2.11 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+deactivate caq
+crc -> irc : 2.12 mostrar(etiqueta, QR, barras)
+deactivate crc
+deactivate irc
+@enduml

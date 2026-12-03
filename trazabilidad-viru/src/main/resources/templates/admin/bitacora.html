@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- RF-15: consulta de la bitacora (Audit Trail). Solo lectura: no existe ningun boton para editar o eliminar. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Bitácora', ~{::section})}">
+<body>
+<section>
+    <form class="vt-tarjeta mb-4" th:action="@{/admin/bitacora}" method="get">
+        <div class="cuerpo">
+            <div class="row g-3 align-items-end">
+                <div class="col-6 col-lg-2">
+                    <label class="form-label" for="desde">Desde</label>
+                    <input class="form-control" type="date" id="desde" name="desde" th:value="${#temporals.format(desde, 'yyyy-MM-dd')}">
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label class="form-label" for="hasta">Hasta</label>
+                    <input class="form-control" type="date" id="hasta" name="hasta" th:value="${#temporals.format(hasta, 'yyyy-MM-dd')}">
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="form-label" for="accion">Acción</label>
+                    <select class="form-select" id="accion" name="accion">
+                        <option value="">Todas</option>
+                        <option th:each="a : ${ {'INICIO_SESION','INICIO_SESION_FALLIDO','CUENTA_BLOQUEADA','CIERRE_SESION','USUARIO_CREADO','USUARIO_ACTUALIZADO','USUARIO_ESTADO','USUARIO_DESBLOQUEADO','CONTRASENA_CAMBIADA','PRODUCTO_REGISTRADO','PRODUCTO_ACTUALIZADO','LOTE_REGISTRADO','LOTE_ACTUALIZADO','ORDEN_GENERADA','CAJA_REGISTRADA','ERROR_CODIGO_TRAZABILIDAD','ORDEN_COMPLETADA','DESCUENTO_INVENTARIO','INCONSISTENCIA_INVENTARIO','VALIDACION_SENASA','CERTIFICADO_EMITIDO','CERTIFICACION_NO_CONCLUIDA','LOTE_INMOVILIZADO','INMOVILIZACION_LEVANTADA','PROTOCOLO_FRIO_ACTUALIZADO','PARAMETROS_REEFER_REGISTRADOS','VIGENCIA_CONSULTADA','MANIFIESTO_EMITIDO','RECUPERACION_SOLICITADA','CONTRASENA_RECUPERADA'} }"
+                                th:value="${a}" th:text="${a}" th:selected="${a == accion}">ACCION</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="form-label" for="usuario">Usuario</label>
+                    <input class="form-control" type="text" id="usuario" name="usuario" th:value="${usuarioFiltro}">
+                </div>
+                <div class="col-12 col-lg-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i>Filtrar</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/bitacora}">Limpiar</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="vt-tarjeta">
+        <div class="cabecera">
+            <h2>Registros de auditoría</h2>
+            <span class="vt-suave" th:text="${#lists.size(registros)} + ' registros'">0 registros</span>
+        </div>
+        <div th:if="${#lists.isEmpty(registros)}" class="vt-vacio">
+            <i class="bi bi-journal-text"></i>No hay registros para los filtros seleccionados.
+        </div>
+        <div th:unless="${#lists.isEmpty(registros)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Usuario</th>
+                    <th>IP de origen</th>
+                    <th>Acción</th>
+                    <th>Detalle</th>
+                    <th>Resultado</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="reg : ${registros}">
+                    <td class="vt-numero" th:text="${#temporals.format(reg.fechaHora, 'dd/MM/yyyy HH:mm:ss')}">fecha</td>
+                    <td class="vt-codigo" th:text="${reg.usuario != null} ? ${reg.usuario.username} : 'sistema'">usuario</td>
+                    <td class="vt-numero" th:text="${reg.ipOrigen}">ip</td>
+                    <td><small class="vt-codigo" th:text="${reg.accion}">ACCION</small></td>
+                    <td th:text="${reg.detalle}">Detalle</td>
+                    <td>
+                        <span class="vt-estado" th:classappend="${reg.exitoso ? 'ok' : 'riesgo'}"
+                              th:text="${reg.exitoso ? 'Éxito' : 'Fallo'}">Éxito</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="vt-suave small mt-3">
+        La bitácora es inalterable: el sistema solo agrega registros y un disparador de Oracle rechaza cualquier
+        modificación o eliminación (RN06).
+    </p>
+</section>
+</body>
+</html>

@@ -1,0 +1,131 @@
+@startuml Componentes
+' Diagrama de componentes - ViruTrace (seccion 4.1 del informe)
+!pragma layout smetana
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam componentStyle uml2
+skinparam ArrowColor #1F3864
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #1F3864
+skinparam packageStyle rectangle
+skinparam package {
+  BorderColor #7F7F7F
+  BackgroundColor #FBFBFB
+  FontSize 13
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+  FontSize 12
+  StereotypeFontSize 11
+}
+skinparam component<<presentacion>> {
+  BackgroundColor #FCE5CD
+}
+skinparam component<<negocio>> {
+  BackgroundColor #CFE2F3
+}
+skinparam component<<datos>> {
+  BackgroundColor #D9EAD3
+}
+skinparam component<<externo>> {
+  BackgroundColor #EFEFEF
+  BorderStyle dashed
+}
+skinparam database {
+  BackgroundColor #D9EAD3
+  BorderColor #1F3864
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+}
+skinparam note {
+  BackgroundColor #FFF9DB
+  BorderColor #B7950B
+  FontSize 11
+}
+hide stereotype
+skinparam legend {
+  BackgroundColor #F7F7F7
+  BorderColor #1F3864
+  FontSize 11
+}
+
+title Diagrama de Componentes – ViruTrace
+
+component "Navegador web\n(PC o tablet de planta)" as Navegador <<externo>>
+
+package "Aplicación ViruTrace  (trazabilidad.jar – Spring Boot)" {
+
+  package "Capa de presentación" {
+    component "Seguridad y sesiones\n(Spring Security)" as Seguridad <<presentacion>>
+    component "Controladores web\n(Spring MVC)" as Controladores <<presentacion>>
+    component "Vistas\n(Thymeleaf + Bootstrap)" as Vistas <<presentacion>>
+  }
+
+  package "Capa de lógica de negocio" {
+    component "Usuarios y acceso\nCU-01, CU-02, RF-14" as Usuarios <<negocio>>
+    component "Packing\nCU-03 a CU-07" as Packing <<negocio>>
+    component "Certificación\nCU-08 a CU-11" as Certificacion <<negocio>>
+    component "Despacho Reefer\nCU-12, CU-13" as Despacho <<negocio>>
+    component "Bitácora\nRF-15 / RN06" as Bitacora <<negocio>>
+    component "Documentos\n(código QR y PDF)" as Documentos <<negocio>>
+    component "Cliente SENASA\ninterfaz SenasaClient\n(simulado en el prototipo)" as ClienteSenasa <<negocio>>
+  }
+
+  package "Capa de acceso a datos" {
+    component "Repositorios\n(Spring Data JPA)" as Repositorios <<datos>>
+    component "Entidades\n(modelo de dominio)" as Entidades <<datos>>
+  }
+}
+
+database "Base de datos\nPostgreSQL" as BD
+component "SENASA\n«sistema externo»" as Senasa <<externo>>
+
+' ---------- Cliente -> presentacion ----------
+Navegador --> Seguridad : HTTP
+Seguridad --> Controladores : petición autorizada\nsegún rol
+Controladores --> Vistas : entrega datos\n(Model)
+
+' ---------- Presentacion -> negocio ----------
+Controladores --> Usuarios
+Controladores --> Packing
+Controladores --> Certificacion
+Controladores --> Despacho
+
+' ---------- Negocio -> soporte ----------
+Usuarios --> Bitacora
+Packing --> Bitacora
+Certificacion --> Bitacora
+Despacho --> Bitacora
+Packing --> Documentos
+Certificacion --> Documentos
+Despacho --> Documentos
+
+' ---------- Integracion ----------
+Certificacion --> ClienteSenasa : valida estado\nsanitario
+Despacho --> ClienteSenasa : verifica\nvigencia
+ClienteSenasa ..> Senasa : API REST / JSON\n(integración pendiente)
+
+' ---------- Negocio -> datos ----------
+Usuarios --> Repositorios
+Packing --> Repositorios
+Certificacion --> Repositorios
+Despacho --> Repositorios
+Bitacora --> Repositorios
+Repositorios --> Entidades : mapea
+Repositorios --> BD : JDBC
+
+legend bottom left
+  **Leyenda**
+  <back:#FCE5CD>    </back> Presentación     <back:#CFE2F3>    </back> Lógica de negocio     <back:#D9EAD3>    </back> Acceso a datos     <back:#EFEFEF>    </back> Elemento externo al sistema
+  Flecha continua = «usa».   Flecha punteada = comunicación prevista con el sistema externo.
+  En el prototipo, el componente Cliente SENASA responde con resultados simulados;
+  la interfaz SenasaClient permite sustituirlo por la integración real sin cambiar los demás componentes.
+endlegend
+@enduml

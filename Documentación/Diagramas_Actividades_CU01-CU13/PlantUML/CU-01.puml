@@ -1,0 +1,94 @@
+@startuml CU-01_Iniciar_Sesion
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-01 – Iniciar Sesión
+
+|Usuario|
+|Sistema|
+|Base de Datos|
+
+|Sistema|
+start
+:Desplegar pantalla de inicio de sesión
+(campos «Usuario» y «Contraseña»);
+|Usuario|
+if (¿Olvidó su contraseña?) then ([Sí] FA-5.3)
+  #FFE599:«extend»
+  CU-02 Recuperar Contraseña;
+  stop
+  note right: **Fin (Derivado a CU-02)**
+else ([No])
+endif
+repeat :Ingresar nombre de usuario;
+  :Ingresar contraseña;
+  :Presionar «Iniciar Sesión»;
+  |Base de Datos|
+  :Consultar usuario, estado de cuenta
+  y contador de intentos fallidos;
+  |Sistema|
+  if (¿Cuenta bloqueada?) then ([Sí] FA-5.2)
+    :Mostrar «Su cuenta se encuentra bloqueada
+    temporalmente. Intente nuevamente en
+    15 minutos o contacte al Administrador»;
+    stop
+    note right: **Fin (Bloqueado)**
+  else ([No])
+  endif
+  :Validar credenciales;
+  if (¿Credenciales válidas?) then ([Sí])
+    |Base de Datos|
+    :Consultar rol asignado al usuario;
+    |Sistema|
+    :Verificar rol y permisos del usuario;
+    :Redirigir al módulo principal
+    según su rol;
+    |Base de Datos|
+    :Reiniciar contador de intentos fallidos;
+    :Registrar inicio de sesión exitoso en bitácora
+    (usuario, fecha, hora, IP);
+    |Usuario|
+    :Acceder al sistema;
+    stop
+    note right: **Fin (Éxito)**
+  else ([No] FA-5.1)
+    |Base de Datos|
+    :Incrementar contador de intentos fallidos;
+    :Registrar intento fallido en bitácora
+    (usuario, fecha, hora, IP);
+    |Sistema|
+    if (¿3 intentos fallidos consecutivos?) then ([Sí] FA-5.1)
+      |Base de Datos|
+      :Bloquear cuenta por 15 minutos;
+      :Registrar bloqueo en bitácora;
+      |Sistema|
+      :Informar que la cuenta ha sido
+      bloqueada por 15 minutos;
+      stop
+      note right: **Fin (Bloqueado)**
+    else ([No])
+      :Mostrar «Usuario o contraseña incorrectos»;
+    endif
+  endif
+  |Usuario|
+repeat while () is ([Nuevo intento] FA-5.1)
+detach
+
+legend bottom left
+  **Criterio de negocio – RN-06 Integridad de la Bitácora de Trazabilidad**
+  Todo inicio de sesión (exitoso o fallido) y todo bloqueo de cuenta se registra
+  de forma inalterable con usuario, fecha, hora e IP de origen.
+  Acceso restringido a los módulos autorizados según el rol (RNF-01 RBAC).
+endlegend
+@enduml

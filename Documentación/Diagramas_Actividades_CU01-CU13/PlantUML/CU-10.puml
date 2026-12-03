@@ -1,0 +1,78 @@
+@startuml CU-10_Validar_Estado_Sanitario
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-10 – Validar Estado Sanitario («include» de CU-09)
+
+|Sistema|
+|«Sistema Externo» SENASA|
+|Base de Datos|
+
+|Sistema|
+start
+:Recibir solicitud desde CU-09 con datos del lote
+(ID de lote, fundo, variedad, código de productor);
+:Construir solicitud HTTP (API REST, JSON)
+con token de autenticación;
+:Enviar solicitud al endpoint de
+validación fitosanitaria de SENASA;
+if (¿Conexión establecida?) then ([Sí])
+else ([No] FA-3.1)
+  :Retornar «Error de Conexión» a CU-09 y mostrar
+  «No se pudo establecer comunicación con SENASA.
+  Verifique la conexión de red e intente nuevamente»;
+  stop
+  note right: **Fin (Error de conexión)**
+endif
+|«Sistema Externo» SENASA|
+:Validar credenciales de acceso
+(API Key / token OAuth 2.0);
+if (¿Credenciales aceptadas?) then ([Sí])
+else ([No] FA-4.1)
+  :Responder HTTP 401/403;
+  |Sistema|
+  :Retornar «Error de Autenticación» a CU-09 y mostrar
+  «Las credenciales de acceso a SENASA han expirado.
+  Contacte al Administrador del sistema»;
+  stop
+  note right: **Fin (Error de autenticación)**
+endif
+|«Sistema Externo» SENASA|
+:Procesar solicitud y devolver estado sanitario
+(Conforme / No Conforme) con detalle del dictamen;
+|Sistema|
+if (¿Respuesta recibida en ≤ 4 segundos?) then ([Sí])
+else ([No] FA-5.1)
+  |Base de Datos|
+  :Registrar evento de timeout en bitácora;
+  |Sistema|
+  :Generar alerta al Técnico de Calidad;
+  :Retornar «Sin Respuesta» a CU-09;
+  stop
+  note right: **Fin (Timeout)**
+endif
+:Interpretar respuesta y retornar
+resultado a CU-09;
+|Base de Datos|
+:Registrar consulta en bitácora (fecha, hora, lote,
+respuesta recibida, tiempo de respuesta);
+stop
+note right: **Fin (Éxito – retorna a CU-09)**
+
+legend bottom left
+  **Criterio de negocio – RN-02 Condicionalidad Fitosanitaria para el Despacho**
+  Ningún lote puede certificarse sin la consulta previa a SENASA. El tiempo máximo
+  de respuesta es de 4 segundos (RNF-02) y toda consulta queda registrada en la bitácora.
+endlegend
+@enduml

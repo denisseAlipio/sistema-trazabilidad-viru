@@ -1,0 +1,70 @@
+@startuml CU-13_Registrar_Parametros_Reefer
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-13 – Registrar Parámetros Reefer («include» de CU-12)
+
+|Jefe de Despacho|
+|Sistema|
+|Base de Datos|
+
+|Sistema|
+start
+:Desplegar formulario
+«Parámetros del Contenedor Reefer»;
+|Base de Datos|
+:Consultar rangos permitidos de
+temperatura y humedad del producto;
+|Sistema|
+:Mostrar rangos permitidos
+(Temperatura Set Point °C, Humedad Relativa %);
+|Jefe de Despacho|
+repeat :Ingresar Temperatura Set Point (°C);
+  repeat :Ingresar Porcentaje de Humedad Relativa (%);
+    |Sistema|
+    :Validar Humedad Relativa contra rango permitido;
+  backward:Mostrar «La Humedad Relativa ingresada ([X] %) está
+  fuera del rango permitido ([Mín] % – [Máx] %).
+  Corrija el valor para continuar»;
+  repeat while (¿Humedad dentro del rango?) is ([No] FA-5.2) not ([Sí])
+  :Validar Temperatura Set Point contra rango permitido;
+backward:Mostrar «La Temperatura Set Point ingresada ([X] °C)
+está fuera del rango permitido ([Mín] °C – [Máx] °C).
+Corrija el valor para continuar»;
+repeat while (¿Temperatura dentro del rango?) is ([No] FA-5.1) not ([Sí])
+|Jefe de Despacho|
+repeat :Ingresar número de precinto de aduanas;
+  |Sistema|
+  :Verificar número de precinto;
+backward:Mostrar «El número de precinto de aduanas es
+obligatorio para completar el despacho»;
+repeat while (¿Precinto ingresado?) is ([No] FA-6.1) not ([Sí])
+|Base de Datos|
+:Registrar parámetros Reefer y precinto;
+|Sistema|
+:Habilitar la generación del
+Manifiesto de Carga en CU-12;
+|Base de Datos|
+:Registrar parámetros en bitácora
+(usuario, fecha, hora, IP);
+stop
+note right: **Fin (Éxito – retorna a CU-12)**
+
+legend bottom left
+  **Criterio de negocio – RN-03 Control Estricto de Cadena de Frío**
+  El precinto de aduanas solo puede registrarse cuando la Temperatura Set Point y la
+  Humedad Relativa del Reefer están registradas y dentro de los rangos del protocolo
+  de cadena de frío del producto.
+endlegend
+@enduml

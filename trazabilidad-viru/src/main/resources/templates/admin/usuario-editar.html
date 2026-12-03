@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- RF-14: edicion de datos y rol de un usuario, y restablecimiento de su contrasena. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Editar usuario', ~{::section})}">
+<body>
+<section>
+    <div class="row g-4">
+        <div class="col-12 col-xl-7">
+            <div class="vt-tarjeta">
+                <div class="cabecera"><h2>Datos de <span class="vt-codigo" th:text="${usuario.username}">usuario</span></h2></div>
+                <div class="cuerpo">
+                    <form th:action="@{/admin/usuarios/{id}(id=${usuario.id})}" method="post">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="nombres">Nombres</label>
+                                <input class="form-control" type="text" id="nombres" name="nombres" maxlength="80" required th:value="${usuario.nombres}">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="apellidos">Apellidos</label>
+                                <input class="form-control" type="text" id="apellidos" name="apellidos" maxlength="80" required th:value="${usuario.apellidos}">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="email">Correo electrónico</label>
+                                <input class="form-control" type="email" id="email" name="email" maxlength="120" required th:value="${usuario.email}">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="rol">Rol</label>
+                                <select class="form-select" id="rol" name="rol" required>
+                                    <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.etiqueta}"
+                                            th:selected="${usuario.rol == r}">Rol</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>Guardar cambios</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/admin/usuarios}">Volver</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-5">
+            <div class="vt-tarjeta">
+                <div class="cabecera"><h2>Restablecer contraseña</h2></div>
+                <div class="cuerpo">
+                    <form th:action="@{/admin/usuarios/{id}/contrasena(id=${usuario.id})}" method="post">
+                        <label class="form-label" for="contrasena">Nueva contraseña</label>
+                        <input class="form-control" type="password" id="contrasena" name="contrasena" required autocomplete="new-password">
+                        <div class="form-text">Mínimo 8 caracteres, con una mayúscula, un número y un carácter especial.</div>
+                        <button type="submit" class="btn btn-outline-primary mt-3"><i class="bi bi-key"></i>Asignar contraseña</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

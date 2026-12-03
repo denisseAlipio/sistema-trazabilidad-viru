@@ -1,0 +1,66 @@
+@startuml CU-07_Descontar_Inventario
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-07 – Descontar Inventario («include» de CU-06)
+
+|Sistema|
+|Base de Datos|
+
+|Sistema|
+start
+:Recibir desde CU-06 la Orden de Packing
+y el Lote de Cosecha asociado;
+|Base de Datos|
+:Calcular peso neto total procesado
+(suma de cajas/pallets de la orden);
+:Consultar stock actual del lote;
+|Sistema|
+if (¿Peso procesado ≤ stock actual del lote?) then ([Sí])
+  :Calcular stock resultante
+  (stock actual – peso procesado);
+else ([No] FA-4.1)
+  |Base de Datos|
+  :Registrar inconsistencia de inventario
+  en bitácora;
+  |Sistema|
+  :Retornar error de inventario a CU-06;
+  stop
+  note right: **Fin (Rechazado)**
+endif
+|Base de Datos|
+:Actualizar stock del lote
+con el stock resultante;
+|Sistema|
+if (¿Actualización confirmada?) then ([No] FA-5.1)
+  :Retornar error de actualización a CU-06;
+  stop
+  note right: **Fin (Error)**
+else ([Sí])
+endif
+|Base de Datos|
+:Registrar movimiento de inventario en bitácora
+(stock anterior, peso descontado, stock resultante);
+|Sistema|
+:Retornar confirmación y stock
+actualizado a CU-06;
+stop
+note right: **Fin (Éxito – retorna a CU-06)**
+
+legend bottom left
+  **Criterio de negocio – RN-01 Obligatoriedad de Trazabilidad de Origen**
+  Solo se descuenta del Catálogo de Lotes el peso neto de las cajas/pallets vinculados
+  a la orden y a su Lote de Cosecha. Cada movimiento queda registrado en la bitácora (RN-06).
+endlegend
+@enduml

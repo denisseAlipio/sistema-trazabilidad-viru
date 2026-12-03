@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- CU-03, pasos 1 a 3: modulo "Registro de Cajas". Se elige la orden en la que se va a empacar. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Registro de cajas', ~{::section})}">
+<body>
+<section>
+    <!-- CU-03, flujo alterno 2.1 -->
+    <div th:if="${#lists.isEmpty(ordenes)}" class="vt-tarjeta">
+        <div class="cuerpo">
+            <p class="fs-5 mb-3"><i class="bi bi-clipboard-x"></i> No hay órdenes de packing activas. Genere una nueva orden</p>
+            <a class="btn btn-primary" th:href="@{/packing/ordenes/nueva}"><i class="bi bi-plus-lg"></i>Nueva Orden</a>
+        </div>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(ordenes)}">
+        <p class="vt-suave">Seleccione la orden de packing en la que va a registrar la caja o pallet.</p>
+        <div class="row g-3">
+            <div class="col-12 col-md-6 col-xl-4" th:each="r : ${ordenes}">
+                <div class="vt-tarjeta h-100">
+                    <div class="cabecera">
+                        <h2 class="vt-codigo" th:text="${r.orden.codigoOrden}">OP-0000</h2>
+                        <th:block th:replace="~{fragments/comunes :: estadoOrden(${r.orden})}"/>
+                    </div>
+                    <div class="cuerpo">
+                        <dl class="row mb-2">
+                            <div class="col-6 vt-dato"><dt>Lote</dt><dd class="vt-codigo" th:text="${r.orden.lote.codigoLote}">L-000</dd></div>
+                            <div class="col-6 vt-dato"><dt>Presentación</dt><dd th:text="${r.orden.presentacion}">Presentación</dd></div>
+                            <div class="col-6 vt-dato"><dt>Saldo restante</dt><dd th:text="${#numbers.formatDecimal(r.saldoKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</dd></div>
+                            <div class="col-6 vt-dato"><dt>Cajas registradas</dt><dd th:text="${r.numeroCajas}">0</dd></div>
+                        </dl>
+                        <div class="vt-avance mb-3"><div th:style="'width:' + ${r.porcentajeAvance} + '%'"></div></div>
+                        <a class="btn btn-primary w-100" th:href="@{/packing/ordenes/{id}/cajas/nueva(id=${r.orden.id})}">
+                            <i class="bi bi-qr-code"></i>Registrar caja en esta orden
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

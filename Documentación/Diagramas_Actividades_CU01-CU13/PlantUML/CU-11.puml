@@ -1,0 +1,61 @@
+@startuml CU-11_Inmovilizar_Lote
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-11 – Inmovilizar Lote («extend» de CU-09)
+
+|Técnico de Calidad|
+|Sistema|
+|Base de Datos|
+
+|Sistema|
+start
+:Recibir señal de no conformidad desde CU-09
+(ID de lote y detalle del dictamen SENASA);
+|Base de Datos|
+:Consultar estado actual del lote;
+|Sistema|
+if (¿Lote ya inmovilizado?) then ([No])
+  |Base de Datos|
+  :Cambiar estado del lote a «Inmovilizado»
+  en el Catálogo de Lotes;
+  :Bloquear Órdenes de Packing «Pendiente»
+  y «En Proceso» asociadas al lote;
+else ([Sí] FA-2.1)
+  |Base de Datos|
+  :Actualizar fecha de la última no conformidad
+  (mantiene estado, sin duplicar bloqueo);
+endif
+|Sistema|
+:Generar notificación de alerta al Técnico de
+Calidad y al Administrador con el motivo;
+:Mostrar «Lote [ID] inmovilizado. Motivo: No conformidad
+fitosanitaria SENASA – [Detalle]. Acción requerida:
+Contacte al área de calidad para seguimiento»;
+|Base de Datos|
+:Registrar inmovilización en bitácora
+(motivo, usuario, fecha, hora, IP);
+|Técnico de Calidad|
+:Tomar conocimiento del motivo
+de la inmovilización;
+stop
+note right: **Fin (Lote inmovilizado)**
+
+legend bottom left
+  **Criterio de negocio – RN-02 Condicionalidad Fitosanitaria para el Despacho**
+  Un lote con no conformidad fitosanitaria queda inmovilizado: no puede registrar
+  nuevas cajas, emitir certificados ni asignarse a ningún despacho hasta que una
+  revalidación «Conforme» en CU-09 levante la inmovilización.
+endlegend
+@enduml

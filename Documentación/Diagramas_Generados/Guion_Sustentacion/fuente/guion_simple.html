@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guion para explicar los diagramas – ViruTrace</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #1E2B2E; }
+  h1 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; font-size: 19pt; color: #0B3B36; margin: 0; }
+  .sub { color: #5B6B70; font-size: 9.5pt; margin: 1px 0 8px; }
+  .ruta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 9px; }
+  .ruta div { background: #E2F3EF; border: 1px solid #9DCFC7; border-radius: 6px; padding: 5px 8px; }
+  .ruta b { display: block; font-size: 9.8pt; color: #0B3B36; }
+  .ruta span { font-size: 8.8pt; color: #3A5A56; }
+  .bloque { border: 1px solid #CFE3DE; border-left: 5px solid #2E8B7E; border-radius: 6px; padding: 7px 11px 8px; margin-bottom: 9px; }
+  .bloque h2 { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 600; font-size: 13pt; color: #0B3B36; margin: 0; }
+  .bloque h2 small { font-family: "Segoe UI", sans-serif; font-size: 8.8pt; font-weight: 400; color: #6B7C82; margin-left: 6px; }
+  .frase { background: #F1F8F6; border-radius: 4px; padding: 4px 8px; margin: 5px 0 6px; font-size: 9.8pt; }
+  .frase b { color: #0E6B60; }
+  .dos { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; }
+  h3 { font-size: 8.6pt; text-transform: uppercase; letter-spacing: .8px; color: #2E8B7E; margin: 0 0 3px; }
+  ul { margin: 0; padding-left: 15px; }
+  li { margin-bottom: 2.5px; }
+  .preg p { margin: 0 0 5px; }
+  .preg .q { font-weight: 700; color: #0B3B36; }
+  code { font-family: Consolas, monospace; font-size: 8.9pt; background: #EEF4F2; padding: 0 3px; border-radius: 3px; }
+  .salto { break-before: page; }
+  .cierre { background: #0B3B36; color: #FFFFFF; border-radius: 6px; padding: 8px 12px; margin-bottom: 9px; }
+  .cierre b { color: #9FE3D6; }
+  .glosario { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 16px; font-size: 9pt; }
+  .glosario b { color: #0B3B36; }
+  .pie { color: #7A8E8B; font-size: 8.4pt; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<h1>Cómo explicar los diagramas de ViruTrace</h1>
+<div class="sub">Guía corta para decirlo con nuestras propias palabras · unos 2 minutos por diagrama</div>
+
+<div class="ruta">
+  <div><b>1. Clases</b><span>¿Qué cosas maneja el sistema?</span></div>
+  <div><b>2. Base de datos</b><span>¿Dónde y cómo se guardan?</span></div>
+  <div><b>3. Componentes</b><span>¿Cómo está ordenado el código?</span></div>
+  <div><b>4. Despliegue</b><span>¿En qué equipos funciona?</span></div>
+</div>
+
+<!-- ============ 1. CLASES ============ -->
+<div class="bloque">
+  <h2>1. Diagrama de clases <small>12 clases · 6 listas de opciones</small></h2>
+  <div class="frase"><b>En una frase:</b> es el mapa de las “cosas” que maneja el sistema y de cómo se relacionan entre ellas.</div>
+  <div class="dos">
+    <div>
+      <h3>Cómo lo explico</h3>
+      <ul>
+        <li>Cada caja es algo del negocio: usuario, lote, orden, caja, certificado, manifiesto, contenedor… Salen de los diagramas de colaboración.</li>
+        <li><b>Arriba</b> está la seguridad: quién entra al sistema y qué hizo (bitácora). <b>Al centro</b>, el trabajo del día: órdenes, cajas, certificados y despacho. <b>Abajo</b>, el <b>lote</b>, que es el centro de todo.</li>
+        <li>Cada caja muestra sus <b>datos</b> (parte de arriba) y lo que <b>puede hacer</b> (parte de abajo). Esas acciones son las mismas de los diagramas de secuencia, por ejemplo <code>descontarStock()</code> o <code>inmovilizar()</code>.</li>
+        <li>Los números de las líneas dicen <b>cuántos</b> se relacionan: un lote puede tener muchas órdenes, pero cada orden es de un solo lote.</li>
+        <li>Las <b>enumeraciones</b> son listas cerradas de opciones: los 4 roles, los estados del lote, etc.</li>
+      </ul>
+    </div>
+    <div class="preg">
+      <h3>Si nos preguntan</h3>
+      <p><span class="q">¿Qué es el rombo negro?</span> Que la caja no puede existir sin su orden (se llama composición).</p>
+      <p><span class="q">¿Qué significan − y +?</span> − son datos protegidos; + son acciones que otros pueden usar. Por ejemplo, el stock no se cambia directamente: se usa <code>descontarStock()</code>.</p>
+      <p><span class="q">¿Por qué hay dos certificados?</span> El fitosanitario lo da SENASA (solo revisamos si está vigente). El de trazabilidad lo genera nuestro sistema.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 2. BASE DE DATOS ============ -->
+<div class="bloque">
+  <h2>2. Modelo de base de datos <small>Oracle 21c XE · 12 tablas</small></h2>
+  <div class="frase"><b>En una frase:</b> es cómo se guardan esas mismas 12 cosas en Oracle: cada clase es una tabla.</div>
+  <div class="dos">
+    <div>
+      <h3>Cómo lo explico</h3>
+      <ul>
+        <li>Cada dato de la clase es una <b>columna</b> de la tabla. Los colores agrupan las tablas por módulo (ver la leyenda).</li>
+        <li>Cada fila tiene un <b>número propio</b> que la identifica (PK). Para unir dos tablas, una guarda el número de la otra (FK). Por ejemplo, la orden guarda el número de su lote.</li>
+        <li>En las líneas, la <b>raya</b> significa “uno” y la <b>pata de gallo</b> significa “muchos”.</li>
+        <li>La base de datos también cuida reglas (UQ): un lote no puede tener dos certificados y no hay dos cajas con el mismo código.</li>
+        <li>Las contraseñas no se guardan tal cual: se guardan <b>cifradas</b> (BCrypt).</li>
+        <li>La <b>bitácora</b> tiene un “candado” (un trigger) que impide modificarla o borrarla. Así cumplimos la RN-06.</li>
+      </ul>
+    </div>
+    <div class="preg">
+      <h3>Si nos preguntan</h3>
+      <p><span class="q">¿Por qué usan 1 y 0?</span> Oracle no tiene el tipo verdadero/falso en sus tablas: 1 es sí y 0 es no.</p>
+      <p><span class="q">¿Por qué el lote guarda el número del manifiesto?</span> Porque un lote viaja completo en un solo manifiesto. Ese campo queda vacío hasta que se despacha.</p>
+      <p><span class="q">¿Quién crea las tablas?</span> El propio sistema, a partir de las clases. Solo agrega lo que falta; nunca borra tablas ni datos.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3. COMPONENTES ============ -->
+<div class="bloque salto">
+  <h2>3. Diagrama de componentes <small>3 capas · 5 módulos</small></h2>
+  <div class="frase"><b>En una frase:</b> muestra cómo está ordenado el código, como un edificio de 3 pisos.</div>
+  <div class="dos">
+    <div>
+      <h3>Cómo lo explico</h3>
+      <ul>
+        <li><b>Piso 1, Presentación:</b> las pantallas y los controladores que reciben lo que el usuario hace.</li>
+        <li><b>Piso 2, Lógica:</b> los servicios, donde se aplican las reglas. Por ejemplo, no se puede pedir más kilos de los que hay en stock.</li>
+        <li><b>Piso 3, Datos:</b> los repositorios que leen y guardan en Oracle.</li>
+        <li>Las <b>5 columnas</b> son los 5 módulos: Acceso, Administración, Packing, Despacho Reefer y Calidad. Cada columna baja en línea recta: <b>pantalla → controlador → servicio → repositorio → tabla</b>. Es el mismo camino de los diagramas de secuencia.</li>
+        <li>Los <b>círculos</b> (interfaces) son la “puerta” por donde un piso le pide algo al otro.</li>
+        <li>A los lados están los sistemas de afuera, <b>simulados</b>: el correo y SENASA.</li>
+      </ul>
+    </div>
+    <div class="preg">
+      <h3>Si nos preguntan</h3>
+      <p><span class="q">¿Para qué separar en capas?</span> Cada parte tiene un solo trabajo: si cambia una pantalla, no hay que tocar las reglas.</p>
+      <p><span class="q">¿Por qué SENASA es simulado?</span> No tenemos acceso al servicio real. Usamos una interfaz (<code>SenasaClient</code>): el día que exista el real, solo se cambia esa pieza.</p>
+      <p><span class="q">¿Son microservicios?</span> No. Es una sola aplicación ordenada en capas, más simple para un prototipo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 4. DESPLIEGUE ============ -->
+<div class="bloque">
+  <h2>4. Diagrama de despliegue <small>equipos y conexiones</small></h2>
+  <div class="frase"><b>En una frase:</b> muestra en qué equipos funciona cada parte del sistema y cómo se conectan.</div>
+  <div class="dos">
+    <div>
+      <h3>Cómo lo explico</h3>
+      <ul>
+        <li>Las <b>cajas en 3D</b> son equipos físicos.</li>
+        <li><b>Izquierda:</b> el equipo del usuario (PC, laptop o celular). Solo necesita un navegador; no se instala nada.</li>
+        <li>Se conecta por internet con <b>HTTPS</b>, que es una conexión segura. En la demo usamos un <b>túnel de Cloudflare</b>, que da una dirección segura sin abrir puertos.</li>
+        <li><b>Derecha:</b> el servidor de aplicaciones, donde funciona Java 17 con Spring Boot y nuestro programa <code>trazabilidad.jar</code>.</li>
+        <li><b>Abajo:</b> el servidor de base de datos con Oracle, conectado por el puerto 1521.</li>
+        <li>En el prototipo los dos servidores están en <b>la misma PC</b>. Los dibujamos separados porque así sería en una empresa.</li>
+      </ul>
+    </div>
+    <div class="preg">
+      <h3>Si nos preguntan</h3>
+      <p><span class="q">¿Por qué un túnel y no abrir un puerto?</span> Abrir un puerto deja la PC expuesta a internet. El túnel no la expone y solo lo usamos durante la demo.</p>
+      <p><span class="q">¿Y si no hay internet?</span> Funciona igual en la misma PC entrando a <code>localhost:8080</code>.</p>
+      <p><span class="q">¿Dónde está la clave de Oracle?</span> En variables de entorno de Windows, nunca en el código.</p>
+    </div>
+  </div>
+</div>
+
+<div class="cierre">
+  <b>Para cerrar:</b> los cuatro diagramas cuentan lo mismo. Las <b>12 clases</b> son las <b>12 tablas</b>; los <b>servicios</b> hacen lo que muestran los diagramas de secuencia; y todo funciona en un servidor con <b>Java y Oracle</b>, de forma segura.
+</div>
+
+<div class="bloque">
+  <h2>Palabras clave en simple</h2>
+  <div class="glosario" style="margin-top:5px;">
+    <div><b>Clase:</b> molde de una cosa del negocio (por ejemplo, Lote).</div>
+    <div><b>Tabla:</b> donde se guardan las filas de esa cosa.</div>
+    <div><b>PK:</b> número único que identifica cada fila.</div>
+    <div><b>FK:</b> número de otra tabla, sirve para unirlas.</div>
+    <div><b>Controlador:</b> recibe el clic y llama al servicio.</div>
+    <div><b>Servicio:</b> aplica las reglas del negocio.</div>
+    <div><b>Repositorio:</b> lee y guarda en la base de datos.</div>
+    <div><b>Trigger:</b> regla automática dentro de Oracle.</div>
+  </div>
+</div>
+
+<div class="pie">Consejo: practicar recorriendo una columna completa del diagrama de componentes (pantalla → tabla). Decir siempre que SENASA está <b>simulado</b> y que los rangos de frío son <b>referenciales</b>.</div>
+
+</body>
+</html>

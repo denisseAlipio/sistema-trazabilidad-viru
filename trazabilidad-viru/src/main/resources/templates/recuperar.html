@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- i_recuperarContrasena. CU-02, pasos 2 a 5: el usuario ingresa su correo registrado. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Recuperar contraseña | ViruTrace</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/virutrace.css}">
+</head>
+<body class="vt-login">
+<main class="vt-login-marco">
+    <div class="vt-login-marca">
+        <div class="d-flex align-items-center gap-3">
+            <span class="vt-logo"><i class="bi bi-box-seam-fill"></i></span>
+            <span class="fs-4 fw-bold text-white">ViruTrace</span>
+        </div>
+        <h1>Recupere el acceso a su cuenta</h1>
+        <p>Le enviaremos un enlace a su correo registrado. El enlace vence en 30 minutos y solo puede usarse una vez.</p>
+    </div>
+
+    <div class="vt-login-formulario">
+        <div class="vt-login-caja">
+            <h2 class="mb-1">Recuperar contraseña</h2>
+            <p class="vt-suave mb-4">Ingrese el correo electrónico registrado en su cuenta.</p>
+
+            <div th:if="${exito}" class="alert alert-success" role="status" th:text="${exito}">Enlace enviado</div>
+            <!-- Flujos 4.1 y 6.1 -->
+            <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}">Error</div>
+
+            <form th:action="@{/recuperar}" method="post">
+                <div class="mb-4">
+                    <label class="form-label" for="correo">Correo electrónico</label>
+                    <input class="form-control" type="email" id="correo" name="correo" th:value="${correo}"
+                           required autofocus autocomplete="email" maxlength="120">
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-envelope"></i>Enviar</button>
+            </form>
+
+            <p class="mt-4 mb-1"><a th:href="@{/login}"><i class="bi bi-arrow-left"></i> Volver al inicio de sesión</a></p>
+            <p class="vt-suave small mb-0">Prototipo académico: el correo es simulado y se muestra en la consola del servidor.</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

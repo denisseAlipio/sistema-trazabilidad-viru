@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- Formulario del protocolo de frio de un producto (rangos de temperatura y humedad para CU-13). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Protocolo de frío', ~{::section})}">
+<body>
+<section>
+    <div class="vt-tarjeta" style="max-width: 640px">
+        <div class="cabecera">
+            <h2 th:text="'Protocolo de frío: ' + ${producto.nombre}">Protocolo</h2>
+        </div>
+        <div class="cuerpo">
+            <form method="post" th:action="@{/admin/productos/{id}/protocolo(id=${producto.id})}">
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label class="form-label" for="temperaturaMin">Temperatura mínima (°C)</label>
+                        <input class="form-control" type="number" step="0.01" min="-40" max="40" id="temperaturaMin"
+                               name="temperaturaMin" required th:value="${protocolo?.temperaturaMinC}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="temperaturaMax">Temperatura máxima (°C)</label>
+                        <input class="form-control" type="number" step="0.01" min="-40" max="40" id="temperaturaMax"
+                               name="temperaturaMax" required th:value="${protocolo?.temperaturaMaxC}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="humedadMin">Humedad mínima (%)</label>
+                        <input class="form-control" type="number" step="0.01" min="0" max="100" id="humedadMin"
+                               name="humedadMin" required th:value="${protocolo?.humedadMinPct}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" for="humedadMax">Humedad máxima (%)</label>
+                        <input class="form-control" type="number" step="0.01" min="0" max="100" id="humedadMax"
+                               name="humedadMax" required th:value="${protocolo?.humedadMaxPct}">
+                    </div>
+                </div>
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" id="referencial" name="referencial" value="true"
+                           th:checked="${protocolo == null or protocolo.referencial}">
+                    <label class="form-check-label" for="referencial">
+                        Valores referenciales (de prueba, no oficiales de Virú S.A.)
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>Guardar protocolo</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/productos}">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>
