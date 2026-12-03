@@ -1,0 +1,86 @@
+@startuml CU-03_Secuencia_Registrar_Cajas_Pallets
+!include estilo.iuml
+title Diagrama de Secuencia – CU-03 Registrar Cajas/Pallets
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-03
+actor "Supervisor\nde Packing" as act
+boundary "i_principal" as ip
+boundary "i_registro\nCajas" as irc
+control "c_listar\nOrdenes" as clo
+control "c_calcular\nSaldo" as ccs
+control "c_validar\nDatos\nCaja" as cvd
+control "c_validar\nPeso\nSaldo" as cvp
+control "c_registrar\nCaja" as crc
+control "c_asignar\nCodigo\nQR" as cqr
+control "c_actualizar\nEstado\nOrden" as cae
+control "c_registrar\nBitacora" as crb
+entity "e_orden\nPacking" as eop
+entity "e_registro\nCajas" as erc
+entity "e_lote\nCosecha" as elc
+entity "e_bitacora" as ebi
+
+act -> ip : 1.0 registrarCajas()
+activate ip
+ip -> irc : 1.1 abrir()
+activate irc
+irc -> clo : 1.2 listarOrdenes()
+activate clo
+clo -> eop : 1.3 ordenes=buscarActivas():List
+activate eop
+deactivate eop
+clo -> irc : 1.4 mostrar(ordenes)
+deactivate clo
+deactivate ip
+
+act -> irc : 2.0 seleccionarOrden(id)
+irc -> ccs : 2.1 calcularSaldo(id)
+activate ccs
+ccs -> eop : 2.2 cant=getCantidad():double
+activate eop
+deactivate eop
+ccs -> erc : 2.3 peso=sumarPeso(id):double
+activate erc
+deactivate erc
+ccs -> elc : 2.4 lote=getDatos():Lote
+activate elc
+deactivate elc
+ccs -> irc : 2.5 mostrar(lote, saldo)
+deactivate ccs
+
+act -> irc : 3.0 ingresarDatos(caja)
+irc -> cvd : 3.1 validarDatos(caja):bool
+activate cvd
+cvd -> cvp : 3.2 validarPeso(peso)
+activate cvp
+cvp -> ccs : 3.3 getSaldo():double
+activate ccs
+deactivate ccs
+deactivate cvp
+cvd -> irc : 3.4 habilitarRegistro()
+deactivate cvd
+
+act -> irc : 4.0 registrarCaja()
+irc -> crc : 4.1 registrar(caja)
+activate crc
+crc -> cqr : 4.2 cod=asignarQR()
+activate cqr
+deactivate cqr
+crc -> erc : 4.3 guardar(caja, cod)
+activate erc
+deactivate erc
+crc -> cae : 4.4 actualizarEstado()
+activate cae
+cae -> eop : 4.5 cambiarEstado()
+activate eop
+deactivate eop
+deactivate cae
+crc -> crb : 4.6 registrar(evento)
+activate crb
+crb -> ebi : 4.7 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+crc -> irc : 4.8 mostrar(etiquetaQR)
+deactivate crc
+deactivate irc
+@enduml

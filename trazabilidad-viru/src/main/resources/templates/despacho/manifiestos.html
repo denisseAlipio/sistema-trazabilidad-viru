@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Lista de Manifiestos de Carga emitidos (CU-12). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Manifiestos de carga', ~{::section})}">
+<body>
+<section>
+    <div class="d-flex justify-content-end mb-3">
+        <a class="btn btn-primary" th:href="@{/despacho/reefer}"><i class="bi bi-plus-lg"></i>Nuevo Manifiesto</a>
+    </div>
+    <div class="vt-tarjeta">
+        <div th:if="${#lists.isEmpty(manifiestos)}" class="vt-vacio">
+            <i class="bi bi-file-earmark-text"></i>Todavía no se ha emitido ningún Manifiesto de Carga.
+        </div>
+        <div th:unless="${#lists.isEmpty(manifiestos)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Manifiesto</th>
+                    <th>Emisión</th>
+                    <th>Contenedor</th>
+                    <th>Precinto</th>
+                    <th class="text-end">Lotes</th>
+                    <th class="text-end">Peso (kg)</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${manifiestos}">
+                    <td class="vt-codigo" th:text="${m.codigoManifiesto}">MC-0000</td>
+                    <td class="vt-numero" th:text="${#temporals.format(m.fechaEmision, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td class="vt-codigo" th:text="${m.contenedor.numeroContenedor}">CONT</td>
+                    <td class="vt-codigo" th:text="${m.contenedor.numeroPrecinto}">P</td>
+                    <td class="text-end vt-numero" th:text="${m.totalLotes}">0</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(m.pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-primary" th:href="@{/despacho/manifiestos/{id}(id=${m.id})}">Ver manifiesto</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

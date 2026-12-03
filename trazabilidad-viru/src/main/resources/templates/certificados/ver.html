@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- CU-09, paso 11: el Certificado de Trazabilidad, listo para imprimir (o "Guardar como PDF" desde el navegador). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Certificado de trazabilidad', ~{::section})}">
+<body>
+<section th:with="lote=${certificado.lote}">
+    <div class="d-flex flex-wrap gap-2 mb-3 no-imprimir">
+        <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i>Imprimir certificado</button>
+        <a class="btn btn-outline-secondary" th:href="@{${urlBase}}">Volver a la lista</a>
+    </div>
+
+    <div class="vt-documento">
+        <div class="encabezado">
+            <div>
+                <div class="vt-suave">ViruTrace</div>
+                <h2>Certificado de Trazabilidad</h2>
+            </div>
+            <div class="text-end">
+                <div class="vt-codigo fs-4" th:text="${certificado.codigoCertificado}">CT-0000</div>
+                <div class="vt-suave" th:text="'Emitido el ' + ${#temporals.format(certificado.fechaEmision, 'dd/MM/yyyy HH:mm')}">fecha</div>
+            </div>
+        </div>
+
+        <h3 class="h6">Lote certificado</h3>
+        <dl class="row">
+            <div class="col-6 col-md-3 vt-dato"><dt>Lote de cosecha</dt><dd class="vt-codigo" th:text="${lote.codigoLote}">L-000</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Producto</dt><dd th:text="${lote.producto.nombre}">Producto</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Fundo de origen</dt><dd th:text="${lote.fundo}">Fundo</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Parcela</dt><dd th:text="${lote.parcela}">Parcela</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Variedad</dt><dd th:text="${lote.variedad}">Variedad</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Calibre</dt><dd th:text="${lote.calibre}">Calibre</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Fecha de cosecha</dt><dd th:text="${#temporals.format(lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Código de productor</dt><dd th:text="${lote.codigoProductor}">Productor</dd></div>
+        </dl>
+
+        <h3 class="h6">Validación fitosanitaria</h3>
+        <dl class="row">
+            <div class="col-6 col-md-3 vt-dato"><dt>Resultado de SENASA</dt><dd th:text="${certificado.resultadoSenasa.etiqueta}">Conforme</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Técnico emisor</dt><dd th:text="${certificado.tecnico.nombreCompleto}">Técnico</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Cajas amparadas</dt><dd th:text="${certificado.totalCajas}">0</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Peso total</dt><dd th:text="${#numbers.formatDecimal(certificado.pesoTotalKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</dd></div>
+        </dl>
+
+        <th:block th:if="${fitosanitario != null}">
+            <h3 class="h6">Certificado Fitosanitario asociado</h3>
+            <dl class="row">
+                <div class="col-6 col-md-3 vt-dato"><dt>Número</dt><dd class="vt-codigo" th:text="${fitosanitario.numeroCertificado}">N</dd></div>
+                <div class="col-6 col-md-3 vt-dato"><dt>Emisión</dt><dd th:text="${#temporals.format(fitosanitario.fechaEmision, 'dd/MM/yyyy')}">fecha</dd></div>
+                <div class="col-6 col-md-3 vt-dato"><dt>Vencimiento</dt><dd th:text="${#temporals.format(fitosanitario.fechaVencimiento, 'dd/MM/yyyy')}">fecha</dd></div>
+                <div class="col-6 col-md-3 vt-dato"><dt>Estado</dt><dd th:text="${fitosanitario.estado.etiqueta}">Vigente</dd></div>
+            </dl>
+        </th:block>
+
+        <h3 class="h6">Cajas y pallets amparados</h3>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                <tr>
+                    <th>Código de trazabilidad</th>
+                    <th>Tipo</th>
+                    <th>Orden de packing</th>
+                    <th>Tipo de empaque</th>
+                    <th class="text-end">Peso neto (kg)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="caja : ${cajas}">
+                    <td class="vt-codigo" th:text="${caja.codigoTrazabilidad}">CJ-0000</td>
+                    <td th:text="${caja.tipoUnidad.etiqueta}">Caja</td>
+                    <td class="vt-codigo" th:text="${caja.orden.codigoOrden}">OP-0000</td>
+                    <td th:text="${caja.tipoEmpaque}">Empaque</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(caja.pesoNetoKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="vt-suave small mt-4 mb-0">
+            Documento generado por un prototipo académico. La validación fitosanitaria y los datos del Certificado
+            Fitosanitario provienen de un simulador de SENASA: no tienen validez oficial.
+        </p>
+    </div>
+</section>
+</body>
+</html>

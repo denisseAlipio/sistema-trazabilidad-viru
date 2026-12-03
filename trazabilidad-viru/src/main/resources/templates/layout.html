@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+    PLANTILLA BASE de todas las pantallas internas de ViruTrace.
+
+    Cada pantalla la reutiliza asi:
+        <html th:replace="~{layout :: pagina('Titulo', ~{::section})}">
+    y solo escribe su contenido dentro de <section>. El menu lateral, la barra
+    superior y los mensajes se definen UNA sola vez aqui.
+
+    Datos que llegan desde config/DatosComunesVista:
+        usuarioActual, menu y rutaActual.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, contenido)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | ViruTrace'">ViruTrace</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/virutrace.css}">
+</head>
+<body th:class="'rol-' + ${#strings.toLowerCase(usuarioActual.rol.name())}">
+<div class="vt-app">
+
+    <!-- ===== Menu lateral (en pantallas pequenas se abre con el boton de la barra) ===== -->
+    <aside class="vt-lateral offcanvas-lg offcanvas-start" tabindex="-1" id="menuLateral" aria-label="Menú principal">
+        <div class="vt-lateral-interior">
+            <a class="vt-marca" th:href="@{/panel}">
+                <span class="vt-logo"><i class="bi bi-box-seam-fill"></i></span>
+                ViruTrace
+            </a>
+
+            <div class="vt-rol">
+                <small>Espacio de trabajo</small>
+                <strong th:text="${usuarioActual.rol.etiqueta}">Rol</strong>
+            </div>
+
+            <nav>
+                <!-- El menu llega armado desde MenuService segun el rol del usuario -->
+                <a th:each="opcion : ${menu}"
+                   th:href="@{${opcion.url}}"
+                   class="vt-enlace"
+                   th:classappend="${opcion.estaActiva(rutaActual)} ? 'activo'">
+                    <i class="bi" th:classappend="${opcion.icono}"></i>
+                    <span th:text="${opcion.titulo}">Opción</span>
+                </a>
+            </nav>
+
+            <div class="vt-pie-lateral">
+                Prototipo académico. Datos de prueba.<br>
+                Integración con SENASA simulada.
+            </div>
+        </div>
+    </aside>
+
+    <div class="vt-principal">
+        <!-- ===== Barra superior ===== -->
+        <header class="vt-barra">
+            <button class="btn btn-outline-secondary d-lg-none" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#menuLateral" aria-label="Abrir menú">
+                <i class="bi bi-list"></i>
+            </button>
+            <h1 class="text-truncate" th:text="${titulo}">Título</h1>
+            <div class="vt-quien d-none d-sm-block">
+                <strong th:text="${usuarioActual.nombreCompleto}">Nombre</strong>
+                <span th:text="${usuarioActual.username}">usuario</span>
+            </div>
+            <!-- Cerrar sesion: formulario POST (th:action agrega el token de seguridad CSRF) -->
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-secondary">
+                    <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline">Cerrar sesión</span>
+                </button>
+            </form>
+        </header>
+
+        <main class="vt-contenido">
+            <!-- Mensajes que envian los controladores (confirmacion o error) -->
+            <div th:if="${exito}" class="alert alert-success d-flex gap-2" role="status">
+                <i class="bi bi-check-circle-fill"></i><span th:text="${exito}">Operación realizada</span>
+            </div>
+            <div th:if="${error}" class="alert alert-danger d-flex gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i><span th:text="${error}">Error</span>
+            </div>
+
+            <!-- Aqui se inserta el contenido propio de cada pantalla -->
+            <th:block th:replace="${contenido}"/>
+        </main>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Pagina de error general (direccion inexistente, dato mal escrito en la URL, falla inesperada). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>No se pudo mostrar la página | ViruTrace</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/virutrace.css}">
+</head>
+<body>
+<main class="container py-5" style="max-width: 640px">
+    <div class="vt-tarjeta">
+        <div class="cuerpo">
+            <h1 class="h3"><i class="bi bi-exclamation-octagon text-danger"></i> No se pudo mostrar la página</h1>
+            <p th:if="${status == 404}">La dirección solicitada no existe en ViruTrace.</p>
+            <p th:if="${status == 400}">Los datos enviados no son válidos. Vuelva atrás y revise el formulario.</p>
+            <p th:if="${status == 403}">No tiene permiso para realizar esta acción.</p>
+            <p th:if="${status != 404 and status != 400 and status != 403}">
+                Ocurrió un problema inesperado. Intente nuevamente; si se repite, avise al Administrador.
+            </p>
+            <p class="vt-suave small">Código de error: <span th:text="${status}">500</span></p>
+            <a class="btn btn-primary" th:href="@{/panel}"><i class="bi bi-speedometer2"></i>Ir al panel principal</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

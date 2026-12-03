@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- Formulario de lote. Sirve para registrar (no llega "resumen") y para editar (si llega). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Lote de cosecha', ~{::section})}">
+<body>
+<section th:with="lote=${resumen != null ? resumen.lote : null}">
+    <div class="vt-tarjeta" style="max-width: 900px">
+        <div class="cabecera">
+            <h2 th:if="${lote == null}">Nuevo lote</h2>
+            <h2 th:if="${lote != null}">Editar lote <span class="vt-codigo" th:text="${lote.codigoLote}">L-000</span></h2>
+        </div>
+        <div class="cuerpo">
+            <form method="post" th:action="${lote != null} ? @{/admin/lotes/{id}(id=${lote.id})} : @{/admin/lotes}">
+                <div class="row g-3">
+                    <!-- El codigo y el peso solo se piden al registrar: despues no se editan a mano -->
+                    <div class="col-12 col-md-4" th:if="${lote == null}">
+                        <label class="form-label" for="codigoLote">Código del lote</label>
+                        <input class="form-control vt-codigo" type="text" id="codigoLote" name="codigoLote" maxlength="20"
+                               required autofocus autocomplete="off" th:value="${param.codigoLote}">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="idProducto">Producto</label>
+                        <select class="form-select" id="idProducto" name="idProducto" required>
+                            <option value="">Seleccione un producto</option>
+                            <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre}"
+                                    th:selected="${(lote != null and lote.producto.id == p.id) or (param.idProducto != null and #strings.toString(param.idProducto) == #strings.toString(p.id))}">Producto</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="codigoProductor">Código de productor</label>
+                        <input class="form-control" type="text" id="codigoProductor" name="codigoProductor" maxlength="20" required
+                               th:value="${lote != null} ? ${lote.codigoProductor} : ${param.codigoProductor}">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="fundo">Fundo de origen</label>
+                        <input class="form-control" type="text" id="fundo" name="fundo" maxlength="80" required
+                               th:value="${lote != null} ? ${lote.fundo} : ${param.fundo}">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="parcela">Parcela</label>
+                        <input class="form-control" type="text" id="parcela" name="parcela" maxlength="40" required
+                               th:value="${lote != null} ? ${lote.parcela} : ${param.parcela}">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="variedad">Variedad</label>
+                        <input class="form-control" type="text" id="variedad" name="variedad" maxlength="60" required
+                               th:value="${lote != null} ? ${lote.variedad} : ${param.variedad}">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="calibre">Calibre</label>
+                        <input class="form-control" type="text" id="calibre" name="calibre" maxlength="20" required
+                               th:value="${lote != null} ? ${lote.calibre} : ${param.calibre}">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label" for="fechaCosecha">Fecha de cosecha</label>
+                        <input class="form-control" type="date" id="fechaCosecha" name="fechaCosecha" required
+                               th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                               th:value="${lote != null} ? ${#temporals.format(lote.fechaCosecha, 'yyyy-MM-dd')} : ${param.fechaCosecha}">
+                    </div>
+                    <div class="col-12 col-md-4" th:if="${lote == null}">
+                        <label class="form-label" for="pesoInicialKg">Peso neto (kg)</label>
+                        <input class="form-control" type="number" id="pesoInicialKg" name="pesoInicialKg" step="0.01" min="0.01"
+                               required th:value="${param.pesoInicialKg}">
+                        <div class="form-text">Será el stock inicial del lote.</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>Guardar lote</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/lotes}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

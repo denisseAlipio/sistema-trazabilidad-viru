@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- RF-14: alta de un usuario con su rol. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Nuevo usuario', ~{::section})}">
+<body>
+<section>
+    <div class="vt-tarjeta" style="max-width: 760px">
+        <div class="cuerpo">
+            <form th:action="@{/admin/usuarios}" method="post">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="username">Nombre de usuario</label>
+                        <input class="form-control" type="text" id="username" name="username" maxlength="50" required autofocus
+                               autocomplete="off" th:value="${param.username}">
+                        <div class="form-text">Letras, números, punto y guion. Con este nombre iniciará sesión.</div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="rol">Rol</label>
+                        <select class="form-select" id="rol" name="rol" required>
+                            <option value="">Seleccione un rol</option>
+                            <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.etiqueta}"
+                                    th:selected="${param.rol != null and #strings.toString(param.rol) == r.name()}">Rol</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="nombres">Nombres</label>
+                        <input class="form-control" type="text" id="nombres" name="nombres" maxlength="80" required th:value="${param.nombres}">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="apellidos">Apellidos</label>
+                        <input class="form-control" type="text" id="apellidos" name="apellidos" maxlength="80" required th:value="${param.apellidos}">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="email">Correo electrónico</label>
+                        <input class="form-control" type="email" id="email" name="email" maxlength="120" required th:value="${param.email}">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="contrasena">Contraseña inicial</label>
+                        <input class="form-control" type="password" id="contrasena" name="contrasena" required autocomplete="new-password">
+                        <div class="form-text">Mínimo 8 caracteres, con una mayúscula, un número y un carácter especial.</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-person-plus"></i>Crear usuario</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/usuarios}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- CU-12, pasos 10 y 11: el Manifiesto de Carga, listo para imprimir (o "Guardar como PDF" desde el navegador). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Manifiesto de carga', ~{::section})}">
+<body>
+<section th:with="c=${manifiesto.contenedor}">
+    <div class="d-flex flex-wrap gap-2 mb-3 no-imprimir">
+        <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i>Imprimir manifiesto</button>
+        <a class="btn btn-outline-secondary" th:href="@{/despacho/manifiestos}">Volver a la lista</a>
+    </div>
+
+    <div class="vt-documento">
+        <div class="encabezado">
+            <div>
+                <div class="vt-suave">ViruTrace</div>
+                <h2>Manifiesto de Carga</h2>
+            </div>
+            <div class="text-end">
+                <div class="vt-codigo fs-4" th:text="${manifiesto.codigoManifiesto}">MC-0000</div>
+                <div class="vt-suave" th:text="'Emitido el ' + ${#temporals.format(manifiesto.fechaEmision, 'dd/MM/yyyy HH:mm')}">fecha</div>
+                <div class="vt-suave" th:if="${manifiesto.bloqueado}"><i class="bi bi-lock-fill"></i> Documento bloqueado</div>
+            </div>
+        </div>
+
+        <h3 class="h6">Contenedor Reefer</h3>
+        <dl class="row">
+            <div class="col-6 col-md-3 vt-dato"><dt>Contenedor</dt><dd class="vt-codigo" th:text="${c.numeroContenedor}">C</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Precinto de aduanas</dt><dd class="vt-codigo" th:text="${c.numeroPrecinto}">P</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Temperatura Set Point</dt><dd th:text="${#numbers.formatDecimal(c.temperaturaSetPointC, 1, 2, 'POINT')} + ' °C'">0</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Humedad Relativa</dt><dd th:text="${#numbers.formatDecimal(c.humedadRelativaPct, 1, 2, 'POINT')} + ' %'">0</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Producto</dt><dd th:text="${c.protocolo.producto.nombre}">Producto</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Rango de temperatura</dt>
+                <dd th:text="${#numbers.formatDecimal(c.protocolo.temperaturaMinC, 1, 2, 'POINT')} + ' a ' + ${#numbers.formatDecimal(c.protocolo.temperaturaMaxC, 1, 2, 'POINT')} + ' °C'">0</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Rango de humedad</dt>
+                <dd th:text="${#numbers.formatDecimal(c.protocolo.humedadMinPct, 1, 2, 'POINT')} + ' a ' + ${#numbers.formatDecimal(c.protocolo.humedadMaxPct, 1, 2, 'POINT')} + ' %'">0</dd></div>
+            <div class="col-6 col-md-3 vt-dato"><dt>Jefe de Despacho</dt><dd th:text="${manifiesto.jefeDespacho.nombreCompleto}">Jefe</dd></div>
+        </dl>
+
+        <h3 class="h6">Lotes consolidados y certificados asociados</h3>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                <tr>
+                    <th>Lote</th>
+                    <th>Fundo</th>
+                    <th>Certificado de Trazabilidad</th>
+                    <th>Certificado Fitosanitario</th>
+                    <th>Vence</th>
+                    <th class="text-end">Cajas</th>
+                    <th class="text-end">Peso (kg)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lote : ${lotes}">
+                    <td class="vt-codigo" th:text="${lote.codigoLote}">L-000</td>
+                    <td th:text="${lote.fundo}">Fundo</td>
+                    <td class="vt-codigo" th:text="${certificados[lote.id].codigoCertificado}">CT</td>
+                    <td class="vt-codigo" th:text="${fitosanitarios[lote.id]?.numeroCertificado}">CF</td>
+                    <td class="vt-numero" th:text="${fitosanitarios[lote.id] != null ? #temporals.format(fitosanitarios[lote.id].fechaVencimiento, 'dd/MM/yyyy') : ''}">fecha</td>
+                    <td class="text-end vt-numero" th:text="${certificados[lote.id].totalCajas}">0</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(certificados[lote.id].pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <th colspan="6" class="text-end" th:text="'Total: ' + ${manifiesto.totalLotes} + ' lote(s)'">Total</th>
+                    <th class="text-end vt-numero" th:text="${#numbers.formatDecimal(manifiesto.pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0.00</th>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <p class="vt-suave small mt-4 mb-0">
+            Documento generado por un prototipo académico. La vigencia del Certificado Fitosanitario se consultó a un
+            simulador de SENASA y los rangos de frío son referenciales: no tiene validez oficial.
+        </p>
+    </div>
+</section>
+</body>
+</html>

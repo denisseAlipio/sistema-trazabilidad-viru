@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- CU-09, pasos 1 a 3: lotes con ordenes completadas que aun no han sido certificados. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Certificación de trazabilidad', ~{::section})}">
+<body>
+<section>
+    <div class="vt-tarjeta">
+        <div class="cabecera">
+            <h2>Lotes pendientes de certificación</h2>
+            <span class="vt-suave" th:text="${#lists.size(pendientes)} + (${#lists.size(pendientes)} == 1 ? ' lote' : ' lotes')">0 lotes</span>
+        </div>
+        <!-- CU-09, flujo alterno 2.1 -->
+        <div th:if="${#lists.isEmpty(pendientes)}" class="vt-vacio">
+            <i class="bi bi-patch-check"></i>No hay lotes con órdenes completadas pendientes de certificación
+        </div>
+        <div th:unless="${#lists.isEmpty(pendientes)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Lote</th>
+                    <th>Producto</th>
+                    <th>Fundo de origen</th>
+                    <th>Variedad</th>
+                    <th>Calibre</th>
+                    <th>Cosecha</th>
+                    <th class="text-end">Cajas</th>
+                    <th class="text-end">Peso total (kg)</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${pendientes}">
+                    <td class="vt-codigo" th:text="${r.lote.codigoLote}">L-000</td>
+                    <td th:text="${r.lote.producto.nombre}">Producto</td>
+                    <td th:text="${r.lote.fundo}">Fundo</td>
+                    <td th:text="${r.lote.variedad}">Variedad</td>
+                    <td th:text="${r.lote.calibre}">Calibre</td>
+                    <td class="vt-numero" th:text="${#temporals.format(r.lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</td>
+                    <td class="text-end vt-numero" th:text="${r.numeroCajas}">0</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td>
+                        <th:block th:replace="~{fragments/comunes :: estadoLote(${r.lote})}"/>
+                        <small th:if="${r.lote.estaInmovilizado()}" class="d-block vt-suave">Pendiente de revalidación</small>
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-primary" th:href="@{/calidad/certificacion/{id}(id=${r.lote.id})}">Revisar lote</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="vt-suave small mt-3">
+        Un lote aparece aquí cuando tiene al menos una Orden de Packing completada y todavía no cuenta con Certificado de Trazabilidad.
+    </p>
+</section>
+</body>
+</html>

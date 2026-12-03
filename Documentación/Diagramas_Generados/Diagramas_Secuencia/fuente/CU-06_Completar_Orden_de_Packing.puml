@@ -1,0 +1,78 @@
+@startuml CU-06_Secuencia_Completar_Orden_de_Packing
+!include estilo.iuml
+title Diagrama de Secuencia – CU-06 Completar Orden de Packing
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-06
+actor "Supervisor\nde Packing" as act
+boundary "i_principal" as ip
+boundary "i_ordenes\nPacking" as iop
+control "c_listar\nOrdenes" as clo
+control "c_obtener\nResumen\nOrden" as cro
+control "c_validar\nCajas\nOrden" as cvc
+control "c_completar\nOrden" as cco
+control "c_descontar\nInventario" as cdi
+control "c_registrar\nBitacora" as crb
+entity "e_registro\nCajas" as erc
+entity "e_orden\nPacking" as eop
+entity "e_lote\nCosecha" as elc
+entity "e_bitacora" as ebi
+
+act -> ip : 1.0 ordenesPacking()
+activate ip
+ip -> iop : 1.1 abrir()
+activate iop
+iop -> clo : 1.2 listarOrdenes(EN_PROCESO)
+activate clo
+clo -> eop : 1.3 ordenes=buscarPorEstado():List
+activate eop
+deactivate eop
+clo -> iop : 1.4 mostrar(ordenes)
+deactivate clo
+deactivate ip
+
+act -> iop : 2.0 verOrden(id)
+iop -> cro : 2.1 obtenerResumen(id)
+activate cro
+cro -> eop : 2.2 orden=getDatos():Orden
+activate eop
+deactivate eop
+cro -> erc : 2.3 cajas=listarCajas(id):List
+activate erc
+deactivate erc
+cro -> elc : 2.4 lote=getDatos():Lote
+activate elc
+deactivate elc
+cro -> iop : 2.5 mostrar(resumen)
+deactivate cro
+
+act -> iop : 3.0 completarOrden(id)
+iop -> cvc : 3.1 validarCajas(id):bool
+activate cvc
+cvc -> erc : 3.2 n=contarCajas(id):int
+activate erc
+deactivate erc
+cvc -> iop : 3.3 pedirConfirmacion()
+deactivate cvc
+
+act -> iop : 4.0 confirmar()
+iop -> cco : 4.1 completar(id)
+activate cco
+cco -> eop : 4.2 cambiarEstado(COMPLETADO)
+activate eop
+deactivate eop
+cco -> cdi : 4.3 descontarInventario(orden)
+activate cdi
+cdi -> elc : 4.4 descontarStock(peso)
+activate elc
+deactivate elc
+deactivate cdi
+cco -> crb : 4.5 registrar(evento)
+activate crb
+crb -> ebi : 4.6 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+cco -> iop : 4.7 mostrar(mensaje)
+deactivate cco
+deactivate iop
+@enduml

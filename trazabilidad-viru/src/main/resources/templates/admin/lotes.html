@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!-- Datos maestros: Catalogo de Lotes (registro y actualizacion a cargo del Administrador). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Lotes de cosecha', ~{::section})}">
+<body>
+<section>
+    <div class="d-flex justify-content-end mb-3">
+        <a class="btn btn-primary" th:href="@{/admin/lotes/nuevo}"><i class="bi bi-plus-lg"></i>Nuevo lote</a>
+    </div>
+    <div class="vt-tarjeta">
+        <div th:if="${#lists.isEmpty(lotes)}" class="vt-vacio">
+            <i class="bi bi-box-seam"></i>Todavía no hay lotes registrados.
+        </div>
+        <div th:unless="${#lists.isEmpty(lotes)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Lote</th>
+                    <th>Producto</th>
+                    <th>Fundo y parcela</th>
+                    <th>Variedad</th>
+                    <th>Calibre</th>
+                    <th>Cosecha</th>
+                    <th class="text-end">Peso inicial (kg)</th>
+                    <th class="text-end">Stock actual (kg)</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${lotes}">
+                    <td class="vt-codigo" th:text="${r.lote.codigoLote}">L-000</td>
+                    <td th:text="${r.lote.producto.nombre}">Producto</td>
+                    <td>
+                        <span th:text="${r.lote.fundo}">Fundo</span><br>
+                        <small class="vt-suave" th:text="${r.lote.parcela}">Parcela</small>
+                    </td>
+                    <td th:text="${r.lote.variedad}">Variedad</td>
+                    <td th:text="${r.lote.calibre}">Calibre</td>
+                    <td class="vt-numero" th:text="${#temporals.format(r.lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.lote.pesoInicialKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.lote.stockActualKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td>
+                        <th:block th:replace="~{fragments/comunes :: estadoLote(${r.lote})}"/>
+                        <span th:if="${r.certificado}" class="vt-estado proceso">Certificado</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:unless="${r.conOrdenes}" class="btn btn-outline-secondary"
+                           th:href="@{/admin/lotes/{id}/editar(id=${r.lote.id})}">Editar</a>
+                        <small th:if="${r.conOrdenes}" class="vt-suave">Con órdenes</small>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="vt-suave small mt-3">
+        Un lote solo puede editarse mientras no tenga órdenes de packing, para no alterar la trazabilidad de origen.
+        El stock y el estado cambian únicamente por las operaciones de packing y certificación.
+    </p>
+</section>
+</body>
+</html>

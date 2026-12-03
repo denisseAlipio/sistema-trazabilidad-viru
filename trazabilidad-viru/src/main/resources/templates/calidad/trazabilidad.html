@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- CU-08 Consultar Historial de Caja: modulo "Consulta de Trazabilidad". -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Consulta de trazabilidad', ~{::section})}">
+<body>
+<section>
+    <!-- Paso 2: campo de busqueda del codigo de la caja o pallet. -->
+    <form class="vt-tarjeta mb-4" th:action="@{/calidad/trazabilidad}" method="get">
+        <div class="cuerpo">
+            <label class="form-label" for="codigo">Código de la caja o pallet</label>
+            <div class="d-flex flex-wrap gap-2">
+                <input class="form-control vt-codigo flex-fill" style="max-width: 360px" type="text" id="codigo" name="codigo"
+                       maxlength="20" required autofocus autocomplete="off" th:value="${param.codigo}">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i>Consultar</button>
+            </div>
+            <div class="form-text">
+                Escriba el código impreso en la etiqueta de la caja o pallet (por ejemplo, CJ-XXXXXXXX).
+            </div>
+        </div>
+    </form>
+
+    <!-- Paso 5: ficha de trazabilidad completa -->
+    <div th:if="${caja != null}" th:with="orden=${caja.orden}, lote=${caja.orden.lote}">
+
+        <!-- La cadena de origen: caja -> orden -> lote -> producto (RN01) -->
+        <div class="vt-cadena mb-4">
+            <div class="eslabon"><small>Caja o pallet</small><strong class="vt-codigo" th:text="${caja.codigoTrazabilidad}">CJ</strong></div>
+            <div class="flecha"><i class="bi bi-arrow-right"></i></div>
+            <div class="eslabon"><small>Orden de packing</small><strong class="vt-codigo" th:text="${orden.codigoOrden}">OP</strong></div>
+            <div class="flecha"><i class="bi bi-arrow-right"></i></div>
+            <div class="eslabon"><small>Lote de cosecha</small><strong class="vt-codigo" th:text="${lote.codigoLote}">L</strong></div>
+            <div class="flecha"><i class="bi bi-arrow-right"></i></div>
+            <div class="eslabon"><small>Fundo de origen</small><strong th:text="${lote.fundo}">Fundo</strong></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <div class="vt-tarjeta h-100">
+                    <div class="cabecera"><h2>Origen</h2><th:block th:replace="~{fragments/comunes :: estadoLote(${lote})}"/></div>
+                    <div class="cuerpo">
+                        <dl class="row mb-0">
+                            <div class="col-6 vt-dato"><dt>Lote de cosecha</dt><dd class="vt-codigo" th:text="${lote.codigoLote}">L-000</dd></div>
+                            <div class="col-6 vt-dato"><dt>Producto</dt><dd th:text="${lote.producto.nombre}">Producto</dd></div>
+                            <div class="col-6 vt-dato"><dt>Fundo de origen</dt><dd th:text="${lote.fundo}">Fundo</dd></div>
+                            <div class="col-6 vt-dato"><dt>Parcela</dt><dd th:text="${lote.parcela}">Parcela</dd></div>
+                            <div class="col-6 vt-dato"><dt>Variedad</dt><dd th:text="${lote.variedad}">Variedad</dd></div>
+                            <div class="col-6 vt-dato"><dt>Calibre</dt><dd th:text="${lote.calibre}">Calibre</dd></div>
+                            <div class="col-6 vt-dato"><dt>Fecha de cosecha</dt><dd th:text="${#temporals.format(lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</dd></div>
+                            <div class="col-6 vt-dato"><dt>Código de productor</dt><dd th:text="${lote.codigoProductor}">Productor</dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="vt-tarjeta h-100">
+                    <div class="cabecera"><h2>Empaque</h2><th:block th:replace="~{fragments/comunes :: estadoOrden(${orden})}"/></div>
+                    <div class="cuerpo">
+                        <dl class="row mb-0">
+                            <div class="col-6 vt-dato"><dt>Código de la unidad</dt><dd class="vt-codigo" th:text="${caja.codigoTrazabilidad}">CJ</dd></div>
+                            <div class="col-6 vt-dato"><dt>Tipo de unidad</dt><dd th:text="${caja.tipoUnidad.etiqueta}">Caja</dd></div>
+                            <div class="col-6 vt-dato"><dt>Orden de packing</dt><dd class="vt-codigo" th:text="${orden.codigoOrden}">OP</dd></div>
+                            <div class="col-6 vt-dato"><dt>Peso neto</dt><dd th:text="${#numbers.formatDecimal(caja.pesoNetoKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</dd></div>
+                            <div class="col-6 vt-dato"><dt>Tipo de empaque</dt><dd th:text="${caja.tipoEmpaque}">Empaque</dd></div>
+                            <div class="col-6 vt-dato"><dt>Presentación</dt><dd th:text="${caja.presentacion}">Presentación</dd></div>
+                            <div class="col-6 vt-dato"><dt>Fecha y hora de registro</dt><dd th:text="${#temporals.format(caja.fechaHoraRegistro, 'dd/MM/yyyy HH:mm')}">fecha</dd></div>
+                            <div class="col-6 vt-dato"><dt>Supervisor responsable</dt><dd th:text="${orden.supervisor.nombreCompleto}">Supervisor</dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paso 6: el Tecnico decide si procede a la certificacion (CU-09) -->
+        <div class="vt-tarjeta mt-4">
+            <div class="cuerpo d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div th:if="${caja.estaAmparada()}">
+                    <i class="bi bi-patch-check-fill text-success"></i>
+                    Amparada por el certificado
+                    <a class="vt-codigo" th:href="@{/calidad/certificados/{id}(id=${caja.certificado.id})}"
+                       th:text="${caja.certificado.codigoCertificado}">CT-0000</a>
+                </div>
+                <div th:unless="${caja.estaAmparada()}">
+                    <i class="bi bi-info-circle"></i> Esta unidad todavía no está amparada por un Certificado de Trazabilidad.
+                </div>
+                <a th:unless="${caja.estaAmparada()}" class="btn btn-primary" th:href="@{/calidad/certificacion}">
+                    <i class="bi bi-patch-check"></i>Ir a certificación
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,101 @@
+@startuml CU-06_Completar_Orden_de_Packing
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-06 – Completar Orden de Packing
+
+|Supervisor de Packing|
+|Sistema|
+|Base de Datos|
+
+|Supervisor de Packing|
+start
+:Seleccionar módulo «Órdenes de Packing»
+y filtrar órdenes «En Proceso»;
+|Base de Datos|
+:Consultar órdenes «En Proceso» del Supervisor
+(excluye órdenes bloqueadas);
+|Sistema|
+if (¿Existen órdenes en proceso?) then ([Sí])
+  :Mostrar órdenes de packing en proceso;
+else ([No] FA-2.1)
+  :Mostrar «No existen órdenes de packing
+  en proceso actualmente»;
+  stop
+  note right: **Fin (Sin órdenes)**
+endif
+|Supervisor de Packing|
+:Seleccionar orden a completar;
+|Base de Datos|
+:Consultar lote asociado, número de cajas,
+peso total empacado y peso neto del lote;
+|Sistema|
+:Mostrar resumen de la orden;
+|Supervisor de Packing|
+:Verificar información y
+presionar «Completar Orden»;
+|Sistema|
+if (¿La orden tiene cajas registradas?) then ([Sí])
+else ([No] FA-4.1)
+  :Mostrar «No se puede completar la orden: no se
+  han registrado cajas/pallets. Registre al menos
+  una unidad»;
+  stop
+  note right: **Fin (Rechazado)**
+endif
+:Solicitar confirmación: «¿Confirma que el empaque
+de la Orden [Código] está finalizado? Esta acción
+descontará [X] kg del inventario del Lote [ID]»;
+|Supervisor de Packing|
+:Responder a la confirmación;
+|Sistema|
+if (¿Confirmó?) then ([Sí])
+else ([No] FA-6.1)
+  :Retornar al resumen de la orden
+  sin realizar cambios;
+  stop
+  note right: **Fin (Cancelado)**
+endif
+|Base de Datos|
+:Cambiar estado de la orden a «Completado»;
+|Sistema|
+#FFE599:«include»
+CU-07 Descontar Inventario;
+if (¿Inventario descontado?) then ([Sí])
+  |Base de Datos|
+  :Registrar cambio de estado y descuento
+  en bitácora (usuario, fecha, hora, IP);
+  |Sistema|
+  :Mostrar «Orden [Código] completada
+  exitosamente. Inventario actualizado»;
+  stop
+  note right: **Fin (Éxito)**
+else ([No] FA-8.1)
+  |Base de Datos|
+  :Revertir transacción
+  (la orden vuelve a «En Proceso»);
+  |Sistema|
+  :Mostrar «No se pudo actualizar el inventario.
+  La orden se mantiene En Proceso»;
+  stop
+  note right: **Fin (Error)**
+endif
+
+legend bottom left
+  **Criterio de negocio – RN-01 Obligatoriedad de Trazabilidad de Origen**
+  Una orden solo puede completarse si tiene cajas/pallets trazados bajo ella. El cambio
+  a «Completado» y el descuento de inventario se ejecutan como una sola transacción:
+  el peso descontado corresponde exactamente a las cajas registradas en la orden.
+endlegend
+@enduml

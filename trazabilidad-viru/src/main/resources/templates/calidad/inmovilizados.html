@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- CU-11: lotes inmovilizados por una no conformidad fitosanitaria (aviso del paso 4). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Lotes inmovilizados', ~{::section})}">
+<body>
+<section>
+    <div class="vt-tarjeta">
+        <div class="cabecera">
+            <h2>Lotes bloqueados para despacho</h2>
+            <span class="vt-suave" th:text="${#lists.size(lotes)} + (${#lists.size(lotes)} == 1 ? ' lote' : ' lotes')">0 lotes</span>
+        </div>
+        <div th:if="${#lists.isEmpty(lotes)}" class="vt-vacio">
+            <i class="bi bi-check-circle"></i>No hay lotes inmovilizados.
+        </div>
+        <div th:unless="${#lists.isEmpty(lotes)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Lote</th>
+                    <th>Producto</th>
+                    <th>Fundo de origen</th>
+                    <th>Motivo de la inmovilización</th>
+                    <th>Última no conformidad</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lote : ${lotes}">
+                    <td class="vt-codigo" th:text="${lote.codigoLote}">L-000</td>
+                    <td th:text="${lote.producto.nombre}">Producto</td>
+                    <td th:text="${lote.fundo}">Fundo</td>
+                    <td th:text="${lote.motivoInmovilizacion}">Motivo</td>
+                    <td class="vt-numero" th:text="${#temporals.format(lote.fechaUltimaNoConformidad, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-primary" th:href="@{/calidad/certificacion/{id}(id=${lote.id})}">
+                            <i class="bi bi-arrow-repeat"></i>Revalidar
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="vt-suave small mt-3">
+        Un lote inmovilizado no puede despacharse y sus órdenes Pendiente y En Proceso quedan bloqueadas.
+        La inmovilización solo se levanta con una revalidación «Conforme».
+    </p>
+</section>
+</body>
+</html>

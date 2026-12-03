@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- CU-03, pasos 4 a 6: datos del lote, saldo restante y formulario de la caja/pallet. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Registrar caja o pallet', ~{::section})}">
+<body>
+<section th:with="orden=${resumen.orden}">
+    <div class="row g-4">
+        <!-- Paso 4: lote asociado y saldo restante de la orden -->
+        <div class="col-12 col-lg-5">
+            <div class="vt-tarjeta h-100">
+                <div class="cabecera">
+                    <h2>Orden <span class="vt-codigo" th:text="${orden.codigoOrden}">OP-0000</span></h2>
+                    <th:block th:replace="~{fragments/comunes :: estadoOrden(${orden})}"/>
+                </div>
+                <div class="cuerpo">
+                    <dl class="row mb-0">
+                        <div class="col-6 vt-dato"><dt>Lote de cosecha</dt><dd class="vt-codigo" th:text="${orden.lote.codigoLote}">L-000</dd></div>
+                        <div class="col-6 vt-dato"><dt>Fundo de origen</dt><dd th:text="${orden.lote.fundo}">Fundo</dd></div>
+                        <div class="col-6 vt-dato"><dt>Variedad</dt><dd th:text="${orden.lote.variedad}">Variedad</dd></div>
+                        <div class="col-6 vt-dato"><dt>Calibre</dt><dd th:text="${orden.lote.calibre}">Calibre</dd></div>
+                        <div class="col-6 vt-dato"><dt>Fecha de cosecha</dt><dd th:text="${#temporals.format(orden.lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</dd></div>
+                        <div class="col-6 vt-dato"><dt>Cajas registradas</dt><dd th:text="${resumen.numeroCajas}">0</dd></div>
+                    </dl>
+                    <div class="vt-indicador mt-2">
+                        <span class="icono"><i class="bi bi-hourglass-split"></i></span>
+                        <span>
+                            <span class="valor d-block" th:text="${#numbers.formatDecimal(resumen.saldoKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</span>
+                            <span class="nombre d-block">Saldo restante de la orden</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paso 5: datos de la caja/pallet -->
+        <div class="col-12 col-lg-7">
+            <div class="vt-tarjeta">
+                <div class="cabecera"><h2>Datos de la unidad</h2></div>
+                <div class="cuerpo">
+                    <form id="formularioCaja" th:action="@{/packing/ordenes/{id}/cajas(id=${orden.id})}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="tipoUnidad">Tipo de unidad</label>
+                            <select class="form-select" id="tipoUnidad" name="tipoUnidad" required>
+                                <option th:each="tipo : ${tiposUnidad}" th:value="${tipo.name()}" th:text="${tipo.etiqueta}"
+                                        th:selected="${param.tipoUnidad != null and #strings.toString(param.tipoUnidad) == tipo.name()}">Caja</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="pesoNetoKg">Peso neto (kg)</label>
+                            <input class="form-control" type="number" id="pesoNetoKg" name="pesoNetoKg"
+                                   step="0.01" min="0.01" required autofocus th:value="${param.pesoNetoKg}">
+                            <div class="form-text">No puede superar el saldo restante de la orden.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="tipoEmpaque">Tipo de empaque</label>
+                            <input class="form-control" type="text" id="tipoEmpaque" name="tipoEmpaque"
+                                   maxlength="60" required th:value="${param.tipoEmpaque}">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label" for="presentacion">Presentación</label>
+                            <input class="form-control" type="text" id="presentacion" name="presentacion" maxlength="60" required
+                                   th:value="${param.presentacion != null} ? ${param.presentacion} : ${orden.presentacion}">
+                        </div>
+                        <!-- CU-03, paso 5: el boton se habilita cuando los datos estan completos -->
+                        <button type="submit" id="botonRegistrar" class="btn btn-primary">
+                            <i class="bi bi-qr-code"></i>Registrar Caja
+                        </button>
+                        <a class="btn btn-outline-secondary" th:href="@{/packing/ordenes/{id}(id=${orden.id})}">Volver a la orden</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CU-03, flujo 5.2: el boton queda bloqueado mientras falte algun dato obligatorio.
+        (function () {
+            var formulario = document.getElementById('formularioCaja');
+            var boton = document.getElementById('botonRegistrar');
+            function revisar() { boton.disabled = !formulario.checkValidity(); }
+            formulario.addEventListener('input', revisar);
+            revisar();
+        })();
+    </script>
+</section>
+</body>
+</html>

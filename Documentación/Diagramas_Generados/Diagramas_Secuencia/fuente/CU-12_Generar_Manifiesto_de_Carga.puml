@@ -1,0 +1,79 @@
+@startuml CU-12_Secuencia_Generar_Manifiesto_de_Carga
+!include estilo.iuml
+title Diagrama de Secuencia – CU-12 Generar Manifiesto de Carga
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-12
+actor "Jefe de\nDespacho" as act
+boundary "i_principal" as ip
+boundary "i_despacho\nReefer" as idr
+control "c_listar\nLotes\nDespacho" as cll
+control "c_generar\nManifiesto" as cgm
+control "c_verificar\nVigencia" as cvv
+control "c_registrar\nParametros\nReefer" as crp
+control "c_cerrar\nDespacho" as ccd
+control "c_registrar\nBitacora" as crb
+boundary "i_api\nSENASA" as ias
+actor "«Sistema\nExterno»\nSENASA" as sen
+entity "e_certificado\nTrazabilidad" as ect
+entity "e_lote\nCosecha" as elc
+entity "e_certificado\nFitosanitario" as ecf
+entity "e_manifiesto\nCarga" as emc
+entity "e_bitacora" as ebi
+
+act -> ip : 1.0 nuevoManifiesto()
+activate ip
+ip -> idr : 1.1 abrir()
+activate idr
+idr -> cll : 1.2 listarLotes()
+activate cll
+cll -> ect : 1.3 certs=buscarCertificados():List
+activate ect
+deactivate ect
+cll -> elc : 1.4 lotes=buscarDisponibles():List
+activate elc
+deactivate elc
+cll -> idr : 1.5 mostrar(lotes)
+deactivate cll
+deactivate ip
+
+act -> idr : 2.0 seleccionarLotes(lotes, cont)
+idr -> cgm : 2.1 generar(lotes, cont)
+activate cgm
+cgm -> cvv : 2.2 verificarVigencia():bool
+activate cvv
+cvv -> ecf : 2.3 getCertificado()
+activate ecf
+deactivate ecf
+cvv -> ias : 2.4 consultarVigencia(nro)
+activate ias
+ias -> sen : 2.5 consultar(nro)
+activate sen
+sen -> ias : 2.6 responder(estado)
+deactivate sen
+deactivate ias
+deactivate cvv
+cgm -> crp : 2.7 registrarParametros()
+activate crp
+deactivate crp
+cgm -> emc : 2.8 m=crear(cont, lotes, param)
+activate emc
+deactivate emc
+cgm -> ccd : 2.9 cerrarDespacho(m)
+activate ccd
+ccd -> emc : 2.10 bloquear()
+activate emc
+deactivate emc
+ccd -> elc : 2.11 marcarDespachado()
+activate elc
+deactivate elc
+deactivate ccd
+cgm -> crb : 2.12 registrar(evento)
+activate crb
+crb -> ebi : 2.13 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+cgm -> idr : 2.14 mostrar(manifiesto)
+deactivate cgm
+deactivate idr
+@enduml

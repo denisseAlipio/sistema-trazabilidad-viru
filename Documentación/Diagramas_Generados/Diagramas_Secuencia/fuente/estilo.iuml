@@ -1,0 +1,27 @@
+' Estilo común de los diagramas de secuencia, parecido al ejemplo del curso:
+' actor, interfaz, control y entidad con relleno lila claro, barras de activación,
+' mensajes numerados cortos y objetos juntos para que el texto se lea en una diapositiva.
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam dpi 130
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 400
+skinparam ParticipantFontSize 15
+skinparam ActorFontSize 15
+
+skinparam ArrowColor #000000
+skinparam ArrowThickness 1.3
+skinparam SequenceLifeLineBorderColor #1F2A5A
+skinparam SequenceLifeLineBackgroundColor #B4BDE8
+skinparam ActorBorderColor #1F2A5A
+skinparam ActorBackgroundColor #FFFFFF
+skinparam BoundaryBorderColor #1F2A5A
+skinparam BoundaryBackgroundColor #B4BDE8
+skinparam ControlBorderColor #1F2A5A
+skinparam ControlBackgroundColor #B4BDE8
+skinparam EntityBorderColor #1F2A5A
+skinparam EntityBackgroundColor #B4BDE8
+skinparam TitleFontSize 17
+skinparam TitleFontStyle bold
+hide footbox

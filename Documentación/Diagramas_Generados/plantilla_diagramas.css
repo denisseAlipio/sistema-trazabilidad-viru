@@ -1,0 +1,73 @@
+/* Estilo común de los diagramas de componentes y despliegue (lienzo 1920 x 1080, 16:9).
+   Jerarquía tipográfica: título (Bahnschrift 38) > rótulo de capa (Bahnschrift 14, mayúsculas)
+   > nombre de elemento (Segoe UI 17 negrita) > detalle (Segoe UI 12.5 gris) > estereotipo (11 cursiva). */
+html, body { margin: 0; }
+body {
+  width: 1920px; height: 1080px; position: relative; overflow: hidden;
+  background: #FFFFFF; font-family: "Segoe UI", Arial, sans-serif; color: #0B3B36;
+}
+.titulo {
+  position: absolute; left: 0; right: 0; top: 18px; text-align: center;
+  font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 38px; font-weight: 600;
+  color: #0B3B36; letter-spacing: .3px;
+}
+.subtitulo {
+  position: absolute; left: 0; right: 0; top: 66px; text-align: center;
+  font-size: 15px; color: #6B7C82;
+}
+/* Capas (bandas horizontales) */
+.banda {
+  position: absolute; background: #F1F8F6; border: 1px solid #D3E6E1; border-radius: 8px;
+}
+.banda > .rot {
+  position: absolute; left: 14px; top: 9px; white-space: nowrap;
+  font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 14px; font-weight: 600;
+  letter-spacing: 1.1px; color: #1D5A53; text-transform: uppercase;
+}
+.banda > .nota {
+  position: absolute; right: 16px; top: 10px; font-size: 12.5px; color: #6B7C82; white-space: nowrap;
+}
+/* Paquetes UML (con pestaña) */
+.paquete {
+  position: absolute; background: #FFFFFF; border: 1.5px solid #8DBAB3; border-radius: 0 6px 6px 6px;
+}
+.paquete > .pest {
+  position: absolute; left: -1.5px; top: -25px; height: 24px; padding: 0 11px;
+  background: #FFFFFF; border: 1.5px solid #8DBAB3; border-bottom: none; border-radius: 5px 5px 0 0;
+  font-size: 13.5px; line-height: 24px; font-weight: 700; color: #0F4C45; white-space: nowrap;
+}
+.est { font-size: 11px; font-style: italic; font-weight: 400; color: #7A8E8B; }
+.pest .est { margin-right: 5px; }
+/* Componentes */
+.comp {
+  position: absolute; box-sizing: border-box; padding: 9px 12px 8px 13px;
+  background: #E2F3EF; border: 1.6px solid #2E8B7E; border-radius: 7px;
+}
+.comp .nom { font-size: 17px; font-weight: 700; color: #0B3B36; margin-top: 1px; line-height: 1.2; }
+.comp .det { font-size: 12.5px; color: #4A5A60; margin-top: 4px; line-height: 1.32; }
+.comp .det b { color: #24524C; font-weight: 600; }
+.icono { position: absolute; right: 9px; top: 9px; }
+.pill {
+  display: inline-block; font-size: 11px; font-weight: 700; color: #0E6B60; background: #FFFFFF;
+  border: 1px solid #9DCFC7; border-radius: 10px; padding: 0 7px; line-height: 17px;
+  margin-left: 6px; vertical-align: 2px; font-style: normal;
+}
+/* Elementos externos o simulados */
+.externo {
+  position: absolute; box-sizing: border-box; padding: 9px 11px; background: #FFFFFF;
+  border: 1.6px dashed #6B7F86; border-radius: 7px; text-align: center;
+}
+.externo .nom { font-size: 15.5px; font-weight: 700; color: #33474E; margin-top: 2px; }
+.externo .det { font-size: 12px; color: #5F7078; margin-top: 3px; line-height: 1.3; }
+/* Etiquetas de interfaz y de conexiones */
+.etq-int {
+  position: absolute; font-size: 13px; font-weight: 700; color: #0F4C45; background: #FFFFFF;
+  border: 1px solid #8DBAB3; border-radius: 4px; padding: 0 6px; line-height: 19px; white-space: nowrap;
+}
+.etq {
+  position: absolute; font-size: 12.5px; color: #24524C; background: #FFFFFF; padding: 0 5px;
+  line-height: 17px; white-space: nowrap; border-radius: 3px;
+}
+.etq.fuerte { font-weight: 700; font-size: 13.5px; }
+svg.capa-lineas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.sobre { z-index: 3; }

@@ -1,0 +1,103 @@
+@startuml CU-03_Registrar_Cajas_Pallets
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-03 – Registrar Cajas/Pallets
+
+|Supervisor de Packing|
+|Sistema|
+|Base de Datos|
+
+|Supervisor de Packing|
+start
+:Seleccionar módulo «Registro de Cajas»;
+|Base de Datos|
+:Consultar Órdenes de Packing «Pendiente» o
+«En Proceso» asignadas al Supervisor
+(excluye órdenes bloqueadas);
+|Sistema|
+if (¿Existen órdenes disponibles?) then ([Sí])
+  :Desplegar lista de Órdenes de Packing;
+else ([No] FA-2.1)
+  :Mostrar «No hay órdenes de packing activas.
+  Genere una nueva orden» con enlace a CU-05;
+  stop
+  note right: **Fin (Sin órdenes)**
+endif
+|Supervisor de Packing|
+:Seleccionar Orden de Packing;
+|Base de Datos|
+:Consultar datos del Lote de Cosecha y
+peso acumulado de cajas de la orden;
+|Sistema|
+:Calcular saldo restante de la orden
+(cantidad de la orden – peso acumulado);
+:Mostrar datos del lote (fundo, variedad, calibre,
+fecha de cosecha) y saldo restante (kg);
+|Supervisor de Packing|
+repeat
+  repeat :Ingresar peso neto, tipo de empaque y presentación;
+    |Sistema|
+    :Verificar campos obligatorios;
+  backward:Resaltar campos obligatorios y
+  bloquear botón «Registrar Caja»;
+  repeat while (¿Datos completos?) is ([No] FA-5.2) not ([Sí])
+  :Validar peso neto contra saldo restante de la orden;
+backward:Mostrar alerta «El peso ingresado ([X] kg) supera
+el saldo restante de la Orden [Código]. Saldo disponible: [Y] kg»;
+repeat while (¿Peso neto ≤ saldo restante?) is ([No] FA-5.1) not ([Sí])
+|Sistema|
+:Habilitar botón «Registrar Caja»;
+|Supervisor de Packing|
+:Presionar «Registrar Caja»;
+|Sistema|
+#FFE599:«include»
+CU-04 Asignar Código QR/Barras;
+if (¿Código asignado?) then ([Sí])
+  |Base de Datos|
+  :Guardar caja/pallet en Registro de Cajas
+  (código, orden, lote, peso, empaque,
+  presentación, fecha/hora);
+  |Sistema|
+  if (¿Orden en estado «Pendiente»?) then ([Sí] primera caja)
+    |Base de Datos|
+    :Actualizar estado de la orden
+    a «En Proceso»;
+  else ([No])
+  endif
+  |Base de Datos|
+  :Registrar en bitácora
+  (usuario, fecha, hora, IP);
+  |Sistema|
+  :Mostrar código QR/Barras
+  para impresión;
+  |Supervisor de Packing|
+  :Imprimir y etiquetar caja o pallet;
+  stop
+  note right: **Fin (Éxito)**
+else ([No] FA-7.1)
+  |Sistema|
+  :Mostrar «No se pudo generar el código de
+  trazabilidad. Intente nuevamente»;
+  stop
+  note right: **Fin (Error)**
+endif
+
+legend bottom left
+  **Criterio de negocio – RN-01 Obligatoriedad de Trazabilidad de Origen**
+  Toda caja o pallet debe quedar vinculado a una única Orden de Packing y a un
+  Lote de Cosecha específico. El peso acumulado de las cajas no puede superar la
+  cantidad de la orden (y, por ende, el stock reservado del lote).
+endlegend
+@enduml

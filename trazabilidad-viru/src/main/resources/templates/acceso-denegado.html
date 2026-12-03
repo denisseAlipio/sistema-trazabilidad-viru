@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Acceso denegado', ~{::section})}">
+<body>
+<section>
+    <div class="vt-tarjeta" style="max-width: 640px">
+        <div class="cuerpo">
+            <h2 class="h4"><i class="bi bi-shield-lock text-danger"></i> Este módulo no corresponde a su rol</h2>
+            <p class="mb-3">
+                Su usuario tiene el rol <strong th:text="${usuarioActual.rol.etiqueta}">Rol</strong>
+                y no tiene permiso para abrir esta dirección. Si necesita acceso, pídalo al Administrador.
+            </p>
+            <a class="btn btn-primary" th:href="@{/panel}"><i class="bi bi-speedometer2"></i>Volver a mi panel</a>
+        </div>
+    </div>
+</section>
+</body>
+</html>

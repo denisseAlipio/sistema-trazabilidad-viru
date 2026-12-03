@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- PANEL DEL TECNICO DE CALIDAD: lotes por certificar, inmovilizaciones y resultados de SENASA. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Panel del Técnico de Calidad', ~{::section})}">
+<body>
+<section>
+    <div class="vt-espacio mb-4">
+        <div>
+            <h2 th:text="'Hola, ' + ${usuarioActual.nombres}">Hola</h2>
+            <p>Verifique el origen de las cajas, valide el estado sanitario de los lotes y emita los certificados de trazabilidad.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" th:href="@{/calidad/certificacion}"><i class="bi bi-patch-check"></i>Emitir Certificado</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/comunes :: indicadores(${indicadores})}"></div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-12 col-xl-8">
+            <!-- Aviso de CU-11, paso 4: lotes inmovilizados -->
+            <div th:unless="${#lists.isEmpty(inmovilizados)}" class="vt-tarjeta mb-4" style="border-color: var(--vt-rojo)">
+                <div class="cabecera">
+                    <h2 class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Lotes inmovilizados</h2>
+                    <a th:href="@{/calidad/inmovilizados}">Ver detalle</a>
+                </div>
+                <ul class="vt-actividad">
+                    <li th:each="lote : ${inmovilizados}">
+                        <span class="punto fallo"></span>
+                        <div class="texto">
+                            <strong class="vt-codigo" th:text="${lote.codigoLote}">L-000</strong>
+                            <small th:text="${lote.motivoInmovilizacion}">Motivo</small>
+                        </div>
+                        <a class="btn btn-outline-primary" th:href="@{/calidad/certificacion/{id}(id=${lote.id})}">Revalidar</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="vt-tarjeta">
+                <div class="cabecera">
+                    <h2>Lotes pendientes de certificación</h2>
+                    <a th:href="@{/calidad/certificacion}">Ver todos</a>
+                </div>
+                <div th:if="${#lists.isEmpty(pendientes)}" class="vt-vacio">
+                    <i class="bi bi-patch-check"></i>No hay lotes con órdenes completadas pendientes de certificación
+                </div>
+                <div th:unless="${#lists.isEmpty(pendientes)}" class="table-responsive">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Lote</th>
+                            <th>Fundo de origen</th>
+                            <th class="text-end">Cajas</th>
+                            <th class="text-end">Peso (kg)</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${pendientes}">
+                            <td class="vt-codigo" th:text="${r.lote.codigoLote}">L-000</td>
+                            <td th:text="${r.lote.fundo}">Fundo</td>
+                            <td class="text-end vt-numero" th:text="${r.numeroCajas}">0</td>
+                            <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(r.pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            <td><th:block th:replace="~{fragments/comunes :: estadoLote(${r.lote})}"/></td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary" th:href="@{/calidad/certificacion/{id}(id=${r.lote.id})}">Revisar lote</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <!-- Acceso directo a CU-08 -->
+            <form class="vt-tarjeta" th:action="@{/calidad/trazabilidad}" method="get">
+                <div class="cabecera"><h2>Consulta de trazabilidad</h2></div>
+                <div class="cuerpo">
+                    <label class="form-label" for="codigo">Código de la caja o pallet</label>
+                    <input class="form-control vt-codigo mb-2" type="text" id="codigo" name="codigo" maxlength="20" required autocomplete="off">
+                    <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-search"></i>Consultar historial</button>
+                </div>
+            </form>
+
+            <div class="vt-tarjeta mt-4">
+                <div class="cabecera"><h2>Resultados de mis validaciones</h2></div>
+                <th:block th:replace="~{fragments/comunes :: actividad(${validaciones})}"/>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

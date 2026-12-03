@@ -1,0 +1,234 @@
+@startuml Clases_Servicios
+' Diagrama de clases de diseno - Control, integracion y soporte (seccion 3.5 del informe)
+!pragma layout smetana
+hide circle
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #1F3864
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #1F3864
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam package {
+  BorderColor #7F7F7F
+  FontSize 13
+  FontStyle bold
+  BackgroundColor #FBFBFB
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+  HeaderBackgroundColor #6FA8DC
+  FontStyle bold
+  FontSize 13
+  AttributeFontSize 12
+  StereotypeFontSize 11
+}
+skinparam class<<Controller>> {
+  HeaderBackgroundColor #F9CB9C
+}
+skinparam class<<interface>> {
+  HeaderBackgroundColor #B6D7A8
+}
+skinparam class<<Repository>> {
+  HeaderBackgroundColor #B6D7A8
+}
+skinparam class<<configuration>> {
+  HeaderBackgroundColor #CFCFCF
+}
+skinparam class<<pendiente>> {
+  HeaderBackgroundColor #EFEFEF
+  BorderStyle dashed
+}
+skinparam class<<respuesta>> {
+  HeaderBackgroundColor #D9D2E9
+}
+skinparam legend {
+  BackgroundColor #F7F7F7
+  BorderColor #1F3864
+  FontSize 11
+}
+
+title Diagrama de Clases – Clases de control, integración y soporte
+
+package "controller  (capa de presentación)" {
+  class OrdenController <<Controller>> {
+    + listar() : String
+    + nueva() : String
+    + generar(form) : String
+    + completar(idOrden) : String
+  }
+  class CajaController <<Controller>> {
+    + formulario(idOrden) : String
+    + registrarCaja(form) : String
+  }
+  class CertificacionController <<Controller>> {
+    + consultarHistorial(codigo) : String
+    + pendientes() : String
+    + emitir(idLote) : String
+  }
+  class DespachoController <<Controller>> {
+    + nuevo() : String
+    + generar(form) : String
+  }
+  class AdminController <<Controller>> {
+    + usuarios() : String
+    + bitacora() : String
+  }
+}
+
+package "service  (capa de lógica de negocio)" {
+  class PackingService {
+    + listarLotesDisponibles(filtros) : List<LoteCosecha>
+    + generarOrden(idLote, cantidadKg, presentacion) : OrdenPacking
+    + registrarCaja(idOrden, datosCaja) : Caja
+    + getSaldo(idOrden) : BigDecimal
+    + validarPeso(peso, saldo) : boolean
+    + asignarCodigoQR() : String
+    + esUnico(codigo) : boolean
+    + completarOrden(idOrden) : void
+    + sumarPeso(idOrden) : BigDecimal
+    + descontarStock(idLote, pesoTotal) : void
+  }
+  class CertificacionService {
+    + consultarHistorial(codigoCaja) : Caja
+    + listarLotesPendientes() : List<LoteCosecha>
+    + emitirCertificado(idLote) : CertificadoTrazabilidad
+    + getDatos(idLote) : LoteCosecha
+    + generar(idLote) : CertificadoTrazabilidad
+    + inmovilizar(idLote, dictamen) : void
+    + levantarInmovilizacion(idLote) : void
+    - validarAmparable(caja, lote) : void
+  }
+  class DespachoService {
+    + listarLotesDespacho() : List<LoteCosecha>
+    + generarManifiesto(idLotes, datosReefer) : ManifiestoCarga
+    + verificarVigencia(idLote) : ResultadoVigencia
+    + validarParametros(datosReefer) : boolean
+    + registrarParametros(datosReefer) : ContenedorReefer
+    - cerrarDespacho(manifiesto, lotes) : void
+  }
+  class UsuarioService {
+    + registrarIntentoFallido(username) : void
+    + reiniciarIntentos(username) : void
+    + solicitarRecuperacion(email) : void
+    + actualizarContrasena(token, nueva) : void
+    + validarPolitica(contrasena) : boolean
+    + crearUsuario(datos) : Usuario
+    + desbloquear(idUsuario) : void
+  }
+  class BitacoraService {
+    + registrar(accion, entidad, idEntidad, detalle, resultado) : void
+    + listar(filtros) : List<Bitacora>
+  }
+  class CodigoQrService {
+    + generarQR(codigo) : byte[]
+    + generarBarras(codigo) : byte[]
+  }
+  class PdfService {
+    + certificadoPdf(certificado) : byte[]
+    + manifiestoPdf(manifiesto) : byte[]
+  }
+}
+
+package "senasa  (integración con el sistema externo)" {
+  interface SenasaClient <<interface>> {
+    + validarEstadoSanitario(lote) : RespuestaValidacion
+    + verificarVigencia(certificado) : RespuestaVigencia
+  }
+  class SenasaClientSimulado {
+    - propiedades : SenasaProperties
+  }
+  class SenasaClientHttp <<pendiente>> {
+    - timeoutMs : int = 4000
+  }
+  class RespuestaValidacion <<respuesta>> {
+    - resultado : ResultadoValidacion
+    - dictamen : String
+    - numeroCertificado : String
+    - fechaVencimiento : LocalDate
+    - tiempoRespuestaMs : long
+  }
+  class RespuestaVigencia <<respuesta>> {
+    - resultado : ResultadoVigencia
+    - detalle : String
+  }
+  class SenasaProperties <<configuration>> {
+    - modo : String
+    - apiKey : String
+    - timeoutMs : int
+  }
+}
+
+package "repository  (capa de acceso a datos)" {
+  interface "JpaRepository<T, Long>" as JpaRepository <<interface>> {
+    + findById(id) : Optional<T>
+    + findAll() : List<T>
+    + save(entidad) : T
+  }
+  interface CajaRepository <<Repository>> {
+    + existsByCodigoTrazabilidad(codigo) : boolean
+    + findByCodigoTrazabilidad(codigo) : Optional<Caja>
+    + sumarPesoPorOrden(idOrden) : BigDecimal
+  }
+  interface LoteCosechaRepository <<Repository>> {
+    + findByEstado(estado) : List<LoteCosecha>
+  }
+  interface OrdenPackingRepository <<Repository>> {
+    + findByEstadoAndBloqueadaFalse(estado) : List<OrdenPacking>
+  }
+}
+
+' ---------- Presentacion -> negocio ----------
+OrdenController ..> PackingService
+CajaController ..> PackingService
+CertificacionController ..> CertificacionService
+DespachoController ..> DespachoService
+AdminController ..> UsuarioService
+AdminController ..> BitacoraService
+
+' ---------- Negocio -> soporte ----------
+PackingService ..> CodigoQrService
+PackingService ..> BitacoraService
+CertificacionService ..> BitacoraService
+DespachoService ..> BitacoraService
+CertificacionService ..> PdfService
+DespachoService ..> PdfService
+
+' ---------- Negocio -> integracion ----------
+CertificacionService ..> SenasaClient : usa
+DespachoService ..> SenasaClient : usa
+SenasaClientSimulado ..|> SenasaClient
+SenasaClientHttp ..|> SenasaClient
+SenasaClient ..> RespuestaValidacion : devuelve
+SenasaClient ..> RespuestaVigencia : devuelve
+SenasaClientSimulado ..> SenasaProperties
+
+' ---------- Negocio -> datos ----------
+PackingService ..> CajaRepository
+PackingService ..> OrdenPackingRepository
+PackingService ..> LoteCosechaRepository
+CertificacionService ..> LoteCosechaRepository
+CertificacionService ..> CajaRepository
+CajaRepository --|> JpaRepository
+LoteCosechaRepository --|> JpaRepository
+OrdenPackingRepository --|> JpaRepository
+
+' ---------- Distribucion vertical (enlaces ocultos, solo para ordenar el dibujo) ----------
+PdfService -[hidden]down- SenasaClientSimulado
+PdfService -[hidden]down- SenasaClientHttp
+CodigoQrService -[hidden]down- OrdenPackingRepository
+CodigoQrService -[hidden]down- CajaRepository
+BitacoraService -[hidden]down- LoteCosechaRepository
+
+legend bottom left
+  **Leyenda**
+  <back:#F9CB9C>    </back> Controlador (interfaz i_ del análisis)    <back:#6FA8DC>    </back> Servicio (controles c_ del análisis)    <back:#B6D7A8>    </back> Interfaz Java    <back:#D9D2E9>    </back> Objeto de respuesta    <back:#CFCFCF>    </back> Configuración
+  Línea punteada con flecha = dependencia («usa»).   Triángulo hueco = implementa o extiende.
+  Existe un repositorio por cada entidad (10); se muestran los que tienen consultas propias.
+  SenasaClientHttp queda pendiente: sustituirá a SenasaClientSimulado sin modificar los servicios (RNF-06, RNF-07).
+endlegend
+@enduml

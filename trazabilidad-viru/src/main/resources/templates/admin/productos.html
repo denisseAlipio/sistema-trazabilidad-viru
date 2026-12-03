@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- Datos maestros: productos y su protocolo de frio (rangos que usa CU-13). -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Productos y protocolo de frío', ~{::section})}">
+<body>
+<section>
+    <div class="d-flex justify-content-end mb-3">
+        <a class="btn btn-primary" th:href="@{/admin/productos/nuevo}"><i class="bi bi-plus-lg"></i>Nuevo producto</a>
+    </div>
+    <div class="vt-tarjeta">
+        <div th:if="${#lists.isEmpty(productos)}" class="vt-vacio">
+            <i class="bi bi-basket"></i>Todavía no hay productos registrados.
+        </div>
+        <div th:unless="${#lists.isEmpty(productos)}" class="table-responsive">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Descripción</th>
+                    <th>Temperatura (°C)</th>
+                    <th>Humedad (%)</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${productos}" th:with="pf=${protocolos[p.id]}">
+                    <td class="fw-semibold" th:text="${p.nombre}">Producto</td>
+                    <td th:text="${p.descripcion}">Descripción</td>
+                    <th:block th:if="${pf != null}">
+                        <td class="vt-numero" th:text="${#numbers.formatDecimal(pf.temperaturaMinC, 1, 2, 'POINT')} + ' a ' + ${#numbers.formatDecimal(pf.temperaturaMaxC, 1, 2, 'POINT')}">0 a 0</td>
+                        <td class="vt-numero">
+                            <span th:text="${#numbers.formatDecimal(pf.humedadMinPct, 1, 2, 'POINT')} + ' a ' + ${#numbers.formatDecimal(pf.humedadMaxPct, 1, 2, 'POINT')}">0 a 0</span>
+                            <span th:if="${pf.referencial}" class="vt-estado espera ms-1">Referencial</span>
+                        </td>
+                    </th:block>
+                    <td th:if="${pf == null}" colspan="2" class="vt-suave">Sin protocolo de frío</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/productos/{id}/editar(id=${p.id})}">Editar</a>
+                        <a class="btn btn-outline-primary" th:href="@{/admin/productos/{id}/protocolo(id=${p.id})}">Protocolo de frío</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="vt-suave small mt-3">
+        Los rangos de temperatura y humedad se usan al registrar los parámetros del contenedor Reefer (CU-13).
+        Los marcados como «Referencial» son valores de prueba del prototipo, no datos oficiales de Virú S.A.
+    </p>
+</section>
+</body>
+</html>

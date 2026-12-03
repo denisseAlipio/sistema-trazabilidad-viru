@@ -1,0 +1,59 @@
+@startuml CU-08_Consultar_Historial_de_Caja
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-08 – Consultar Historial de Caja
+
+|Técnico de Calidad|
+|Sistema|
+|Base de Datos|
+
+|Técnico de Calidad|
+start
+:Seleccionar módulo «Consulta de Trazabilidad»;
+|Sistema|
+:Desplegar campo de búsqueda con opción de
+escaneo (cámara/lector) o ingreso manual;
+|Técnico de Calidad|
+repeat
+  repeat :Escanear o ingresar código QR/Barras;
+    |Sistema|
+    :Capturar código de la caja/pallet;
+  backward:Mostrar «No se pudo leer el código. Intente
+  nuevamente o ingrese el código manualmente»;
+  repeat while (¿Código leído correctamente?) is ([No] FA-3.1) not ([Sí])
+  |Base de Datos|
+  :Buscar código en Registro de Cajas;
+  |Sistema|
+backward:Mostrar «El código [XXXX] no se encuentra en el
+Registro de Cajas. Verifique el código e intente nuevamente»;
+repeat while (¿Código encontrado?) is ([No] FA-4.1) not ([Sí])
+|Base de Datos|
+:Consultar ficha de trazabilidad (orden, lote,
+fundo, parcela, variedad, calibre, fecha de cosecha,
+peso, empaque, fecha/hora, Supervisor);
+|Sistema|
+:Desplegar ficha de trazabilidad completa;
+|Técnico de Calidad|
+:Verificar información y decidir si procede
+a la fase de certificación (CU-09);
+stop
+note right: **Fin (Éxito)**
+
+legend bottom left
+  **Criterio de negocio – RN-01 Obligatoriedad de Trazabilidad de Origen**
+  Gracias a la vinculación obligatoria caja–orden–lote, cada código QR/Barras permite
+  reconstruir el historial completo de origen. La consulta no modifica datos del sistema.
+endlegend
+@enduml

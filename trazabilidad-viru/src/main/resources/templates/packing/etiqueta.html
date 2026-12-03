@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- CU-03, pasos 11 y 12: muestra el codigo QR/Barras generado (CU-04) para imprimir y etiquetar. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Etiqueta de trazabilidad', ~{::section})}">
+<body>
+<section th:with="orden=${caja.orden}">
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <!-- La etiqueta: es lo que se imprime y se pega en la caja -->
+            <div class="vt-etiqueta">
+                <div class="titulo">
+                    <strong>ViruTrace</strong>
+                    <span th:text="${caja.tipoUnidad.etiqueta}">Caja</span>
+                </div>
+                <div class="d-flex gap-3 align-items-center">
+                    <!-- Las imagenes las dibuja CodigoQrService (ver CajaController) -->
+                    <img class="qr" th:src="@{/packing/cajas/{id}/qr.png(id=${caja.id})}" alt="Código QR de la caja">
+                    <div>
+                        <div class="vt-codigo codigo-grande" th:text="${caja.codigoTrazabilidad}">CJ-0000</div>
+                        <div>Lote <span class="vt-codigo" th:text="${orden.lote.codigoLote}">L-000</span></div>
+                        <div>Orden <span class="vt-codigo" th:text="${orden.codigoOrden}">OP-0000</span></div>
+                        <div th:text="${#numbers.formatDecimal(caja.pesoNetoKg, 1, 'COMMA', 2, 'POINT')} + ' kg netos'">0 kg</div>
+                    </div>
+                </div>
+                <img class="barras mt-2" th:src="@{/packing/cajas/{id}/barras.png(id=${caja.id})}" alt="Código de barras de la caja">
+                <div class="small mt-2">
+                    <span th:text="${orden.lote.producto.nombre}">Producto</span>,
+                    <span th:text="${orden.lote.variedad}">Variedad</span>,
+                    <span th:text="${orden.lote.calibre}">Calibre</span><br>
+                    <span th:text="${orden.lote.fundo}">Fundo</span>,
+                    cosecha del <span th:text="${#temporals.format(orden.lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</span><br>
+                    <span th:text="${caja.tipoEmpaque}">Empaque</span>,
+                    <span th:text="${caja.presentacion}">Presentación</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6 no-imprimir">
+            <div class="vt-tarjeta">
+                <div class="cabecera"><h2>Unidad registrada</h2></div>
+                <div class="cuerpo">
+                    <dl class="row mb-2">
+                        <div class="col-6 vt-dato"><dt>Registrada el</dt><dd th:text="${#temporals.format(caja.fechaHoraRegistro, 'dd/MM/yyyy HH:mm')}">fecha</dd></div>
+                        <div class="col-6 vt-dato"><dt>Registrada por</dt><dd th:text="${caja.usuarioRegistro.nombreCompleto}">Supervisor</dd></div>
+                        <div class="col-6 vt-dato"><dt>Saldo restante de la orden</dt><dd th:text="${#numbers.formatDecimal(resumen.saldoKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</dd></div>
+                        <div class="col-6 vt-dato"><dt>Cajas de la orden</dt><dd th:text="${resumen.numeroCajas}">0</dd></div>
+                    </dl>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-primary" onclick="window.print()">
+                            <i class="bi bi-printer"></i>Imprimir etiqueta
+                        </button>
+                        <a th:if="${orden.estaActiva() and !orden.bloqueada}" class="btn btn-outline-primary"
+                           th:href="@{/packing/ordenes/{id}/cajas/nueva(id=${orden.id})}">
+                            <i class="bi bi-plus-lg"></i>Registrar otra caja en esta orden
+                        </a>
+                        <a class="btn btn-outline-secondary" th:href="@{/packing/ordenes/{id}(id=${orden.id})}">Ver la orden</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

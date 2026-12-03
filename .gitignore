@@ -1,0 +1,18 @@
+# Archivos que nunca se suben al repositorio
+
+# Compilados (se generan de nuevo con Maven)
+target/
+
+# Credenciales y configuracion local
+.env
+*.env
+application-local.properties
+
+# Archivos temporales de Windows y de Office
+Thumbs.db
+desktop.ini
+~$*
+
+# Editores
+.idea/
+.vscode/

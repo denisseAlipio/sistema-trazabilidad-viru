@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- i_despachoReefer. CU-12, pasos 1 a 3: lotes disponibles, seleccion de lotes y codigo del contenedor. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Despacho Reefer', ~{::section})}">
+<body>
+<section>
+    <div class="vt-tarjeta">
+        <div class="cabecera">
+            <h2>Nuevo Manifiesto: lotes disponibles para despacho</h2>
+            <span class="vt-suave" th:text="${#lists.size(certificados)} + (${#lists.size(certificados)} == 1 ? ' lote' : ' lotes')">0 lotes</span>
+        </div>
+
+        <!-- CU-12, flujo alterno 2.1 (texto del informe) -->
+        <div th:if="${#lists.isEmpty(certificados)}" class="vt-vacio">
+            <i class="bi bi-truck"></i>No existen lotes con certificación de trazabilidad vigente disponibles para despacho
+        </div>
+
+        <form th:unless="${#lists.isEmpty(certificados)}" th:action="@{/despacho/reefer/parametros}" method="post">
+            <p class="vt-suave">
+                Marque los lotes que irán en el contenedor (todos del mismo producto) e ingrese el código del
+                Contenedor Reefer asignado. Antes de continuar se verifica con SENASA la vigencia del Certificado
+                Fitosanitario de cada lote.
+            </p>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th></th>
+                        <th>Lote</th>
+                        <th>Producto</th>
+                        <th>Fundo de origen</th>
+                        <th>Certificado</th>
+                        <th class="text-end">Cajas</th>
+                        <th class="text-end">Peso (kg)</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${certificados}">
+                        <td>
+                            <input class="form-check-input" type="checkbox" name="lotes"
+                                   th:value="${c.lote.id}" th:id="'lote-' + ${c.lote.id}"
+                                   th:checked="${seleccionados != null and #lists.contains(seleccionados, c.lote.id)}">
+                        </td>
+                        <td><label class="vt-codigo" th:for="'lote-' + ${c.lote.id}" th:text="${c.lote.codigoLote}">L-000</label></td>
+                        <td th:text="${c.lote.producto.nombre}">Producto</td>
+                        <td th:text="${c.lote.fundo}">Fundo</td>
+                        <td class="vt-codigo" th:text="${c.codigoCertificado}">CT-0000</td>
+                        <td class="text-end vt-numero" th:text="${c.totalCajas}">0</td>
+                        <td class="text-end vt-numero" th:text="${#numbers.formatDecimal(c.pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-secondary btn-sm" th:href="@{/despacho/certificados/{id}(id=${c.id})}">Ver certificado</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-5">
+                    <label class="form-label" for="numeroContenedor">Código del Contenedor Reefer</label>
+                    <input class="form-control" type="text" id="numeroContenedor" name="numeroContenedor"
+                           th:value="${numeroContenedor}" maxlength="20" required placeholder="Ej.: CONT0000001">
+                </div>
+                <div class="col-12 col-md-7">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-thermometer-snow"></i>Verificar vigencia y registrar parámetros Reefer
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+</body>
+</html>

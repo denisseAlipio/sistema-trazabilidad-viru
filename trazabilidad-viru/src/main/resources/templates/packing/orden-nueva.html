@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!-- CU-05 Generar Orden de Packing: se elige un lote del catalogo y se completa el formulario. -->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Nueva orden de packing', ~{::section})}">
+<body>
+<section>
+
+    <!-- ===== Pasos 4 a 6: formulario (aparece cuando ya se eligio un lote) ===== -->
+    <div th:if="${seleccionado != null}" class="vt-tarjeta mb-4">
+        <div class="cabecera">
+            <h2>Orden para el lote <span class="vt-codigo" th:text="${seleccionado.lote.codigoLote}">L-000</span></h2>
+            <a class="btn btn-outline-secondary" th:href="@{/packing/ordenes/nueva}">Elegir otro lote</a>
+        </div>
+        <div class="cuerpo">
+            <div class="row g-4">
+                <div class="col-12 col-lg-5">
+                    <dl class="row mb-0">
+                        <div class="col-6 vt-dato"><dt>Producto</dt><dd th:text="${seleccionado.lote.producto.nombre}">Producto</dd></div>
+                        <div class="col-6 vt-dato"><dt>Fundo de origen</dt><dd th:text="${seleccionado.lote.fundo}">Fundo</dd></div>
+                        <div class="col-6 vt-dato"><dt>Variedad</dt><dd th:text="${seleccionado.lote.variedad}">Variedad</dd></div>
+                        <div class="col-6 vt-dato"><dt>Calibre</dt><dd th:text="${seleccionado.lote.calibre}">Calibre</dd></div>
+                        <div class="col-6 vt-dato"><dt>Fecha de cosecha</dt><dd th:text="${#temporals.format(seleccionado.lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</dd></div>
+                        <div class="col-6 vt-dato"><dt>Stock actual</dt><dd th:text="${#numbers.formatDecimal(seleccionado.lote.stockActualKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</dd></div>
+                    </dl>
+                    <!-- CU-05, paso 4 -->
+                    <div class="vt-indicador mt-2">
+                        <span class="icono"><i class="bi bi-speedometer"></i></span>
+                        <span>
+                            <span class="valor d-block" th:text="${#numbers.formatDecimal(seleccionado.disponibleKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</span>
+                            <span class="nombre d-block">Stock disponible no comprometido</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <form th:action="@{/packing/ordenes}" method="post">
+                        <input type="hidden" name="idLote" th:value="${seleccionado.lote.id}">
+                        <div class="mb-3">
+                            <label class="form-label" for="cantidadKg">Cantidad requerida (kg)</label>
+                            <input class="form-control" type="number" id="cantidadKg" name="cantidadKg"
+                                   step="0.01" min="0.01" required autofocus th:value="${param.cantidadKg}">
+                            <div class="form-text">No puede superar el stock disponible no comprometido.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="presentacion">Presentación de empaque</label>
+                            <input class="form-control" type="text" id="presentacion" name="presentacion"
+                                   maxlength="60" required th:value="${param.presentacion}">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label" for="observaciones">Observaciones (opcional)</label>
+                            <textarea class="form-control" id="observaciones" name="observaciones" rows="2"
+                                      maxlength="300" th:text="${param.observaciones}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-clipboard-plus"></i>Generar Orden</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/packing/ordenes}">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Pasos 2 y 3: catalogo de lotes con stock disponible ===== -->
+    <div th:if="${seleccionado == null}">
+        <form class="vt-tarjeta mb-4" th:action="@{/packing/ordenes/nueva}" method="get">
+            <div class="cabecera"><h2>1. Busque el lote de cosecha</h2></div>
+            <div class="cuerpo">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <label class="form-label" for="fundo">Fundo de origen</label>
+                        <input class="form-control" type="text" id="fundo" name="fundo" th:value="${param.fundo}">
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label" for="variedad">Variedad</label>
+                        <input class="form-control" type="text" id="variedad" name="variedad" th:value="${param.variedad}">
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label" for="calibre">Calibre</label>
+                        <input class="form-control" type="text" id="calibre" name="calibre" th:value="${param.calibre}">
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label class="form-label" for="fechaCosecha">Fecha de cosecha</label>
+                        <input class="form-control" type="date" id="fechaCosecha" name="fechaCosecha" th:value="${param.fechaCosecha}">
+                    </div>
+                    <div class="col-12 col-lg-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i>Filtrar</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/packing/ordenes/nueva}">Limpiar</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div class="vt-tarjeta">
+            <div class="cabecera"><h2>2. Seleccione un lote con stock disponible</h2></div>
+            <!-- CU-05, flujo alterno 3.1 -->
+            <div th:if="${#lists.isEmpty(lotes)}" class="vt-vacio">
+                <i class="bi bi-search"></i>No se encontraron lotes con stock disponible para los filtros seleccionados
+            </div>
+            <div th:unless="${#lists.isEmpty(lotes)}" class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Lote</th>
+                        <th>Producto</th>
+                        <th>Fundo</th>
+                        <th>Variedad</th>
+                        <th>Calibre</th>
+                        <th>Cosecha</th>
+                        <th class="text-end">Disponible (kg)</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${lotes}">
+                        <td class="vt-codigo" th:text="${r.lote.codigoLote}">L-000</td>
+                        <td th:text="${r.lote.producto.nombre}">Producto</td>
+                        <td th:text="${r.lote.fundo}">Fundo</td>
+                        <td th:text="${r.lote.variedad}">Variedad</td>
+                        <td th:text="${r.lote.calibre}">Calibre</td>
+                        <td class="vt-numero" th:text="${#temporals.format(r.lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</td>
+                        <td class="text-end vt-numero fw-bold" th:text="${#numbers.formatDecimal(r.disponibleKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                        <td class="text-end">
+                            <a class="btn btn-primary" th:href="@{/packing/ordenes/nueva(idLote=${r.lote.id})}">Seleccionar</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

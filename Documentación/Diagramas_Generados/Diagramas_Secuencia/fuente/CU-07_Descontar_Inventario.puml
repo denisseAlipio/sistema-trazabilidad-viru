@@ -1,0 +1,58 @@
+@startuml CU-07_Secuencia_Descontar_Inventario
+!include estilo.iuml
+title Diagrama de Secuencia – CU-07 Descontar Inventario
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-07
+actor "Supervisor\nde Packing" as act
+boundary "i_principal" as ip
+boundary "i_ordenes\nPacking" as iop
+control "c_completar\nOrden" as cco
+control "c_descontar\nInventario" as cdi
+control "c_calcular\nPeso\nProcesado" as ccp
+control "c_validar\nStock Lote" as cvs
+control "c_actualizar\nStock" as cas
+control "c_registrar\nBitacora" as crb
+entity "e_registro\nCajas" as erc
+entity "e_lote\nCosecha" as elc
+entity "e_bitacora" as ebi
+
+act -> ip : 1.0 ordenesPacking()
+activate ip
+ip -> iop : 1.1 abrir()
+activate iop
+deactivate ip
+
+act -> iop : 2.0 confirmarCompletar(id)
+iop -> cco : 2.1 completar(id)
+activate cco
+cco -> cdi : 2.2 descontarInventario(orden)
+activate cdi
+cdi -> ccp : 2.3 peso=calcularPeso(id):double
+activate ccp
+ccp -> erc : 2.4 peso=sumarPeso(id):double
+activate erc
+deactivate erc
+deactivate ccp
+cdi -> cvs : 2.5 validarStock(lote, peso):bool
+activate cvs
+cvs -> elc : 2.6 stock=getStock():double
+activate elc
+deactivate elc
+deactivate cvs
+cdi -> cas : 2.7 actualizarStock(lote, peso)
+activate cas
+cas -> elc : 2.8 descontarStock(peso)
+activate elc
+deactivate elc
+cas -> crb : 2.9 registrar(evento)
+activate crb
+crb -> ebi : 2.10 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+deactivate cas
+deactivate cdi
+cco -> iop : 2.11 mostrar(mensaje)
+deactivate cco
+deactivate iop
+@enduml

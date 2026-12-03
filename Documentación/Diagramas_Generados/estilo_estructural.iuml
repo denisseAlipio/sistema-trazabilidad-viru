@@ -1,0 +1,74 @@
+' Estilo común de los diagramas de clases, base de datos, componentes y despliegue.
+' Paleta verde/teal (agroindustria) y fuente Segoe UI, pensada para diapositivas 16:9.
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 14
+skinparam dpi 120
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam linetype ortho
+skinparam ArrowColor #134E4A
+skinparam ArrowThickness 1.4
+skinparam ArrowFontColor #134E4A
+skinparam ArrowFontSize 13
+skinparam TitleFontSize 22
+skinparam TitleFontStyle bold
+skinparam TitleFontColor #134E4A
+
+skinparam class {
+  BackgroundColor #F0FDFA
+  BorderColor #0F766E
+  BorderThickness 1.6
+  HeaderBackgroundColor #99F6E4
+  FontStyle bold
+  FontColor #134E4A
+  AttributeFontColor #1F2937
+  AttributeFontSize 13
+  StereotypeFontColor #0F766E
+}
+skinparam stereotypeCBackgroundColor #5EEAD4
+skinparam stereotypeEBackgroundColor #FDE68A
+skinparam stereotypeIBackgroundColor #A7F3D0
+
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #0F766E
+  FontColor #134E4A
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #ECFDF5
+  BorderColor #047857
+  FontColor #064E3B
+}
+skinparam node {
+  BackgroundColor #F0FDF4
+  BorderColor #15803D
+  FontColor #14532D
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #0F766E
+}
+skinparam database {
+  BackgroundColor #CCFBF1
+  BorderColor #0F766E
+}
+skinparam cloud {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #0F766E
+}
+skinparam note {
+  BackgroundColor #FEF9C3
+  BorderColor #CA8A04
+  FontSize 12
+}
+skinparam legend {
+  BackgroundColor #F8FAFC
+  BorderColor #94A3B8
+  FontSize 12
+}
+hide empty members

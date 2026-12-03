@@ -1,0 +1,55 @@
+@startuml CU-01_Secuencia_Iniciar_Sesion
+!include estilo.iuml
+title Diagrama de Secuencia – CU-01 Iniciar Sesión
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-01
+actor "Usuario" as act
+boundary "i_inicio\nSesion" as iis
+boundary "i_recuperar\nContrasena" as irc
+control "c_validar\nCredenciales" as cvc
+control "c_control\nIntentos" as cci
+control "c_registrar\nBitacora" as crb
+control "c_verificar\nRol" as cvr
+boundary "i_principal" as ip
+entity "e_usuario" as eus
+entity "e_rol" as erol
+entity "e_bitacora" as ebi
+
+act -> iis : 1.0 iniciarSesion(usuario, clave)
+activate iis
+iis -> cvc : 1.1 validarCredenciales(usuario, clave)
+activate cvc
+cvc -> eus : 1.2 u=buscarPorUsuario(usuario):Usuario
+activate eus
+deactivate eus
+cvc -> cci : 1.3 controlarIntentos(u):bool
+activate cci
+cci -> eus : 1.4 actualizarIntentos()
+activate eus
+deactivate eus
+deactivate cci
+cvc -> crb : 1.5 registrar(evento)
+activate crb
+crb -> ebi : 1.6 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+cvc -> cvr : 1.7 verificarRol(u)
+activate cvr
+cvr -> erol : 1.8 rol=getRol():Rol
+activate erol
+deactivate erol
+cvr -> ip : 1.9 mostrarPanel(rol)
+activate ip
+deactivate ip
+deactivate cvr
+deactivate cvc
+deactivate iis
+
+act -> iis : 2.0 olvidoContrasena()
+activate iis
+iis -> irc : 2.1 abrir()
+activate irc
+deactivate irc
+deactivate iis
+@enduml

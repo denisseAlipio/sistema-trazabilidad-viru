@@ -1,0 +1,51 @@
+@startuml CU-11_Secuencia_Inmovilizar_Lote
+!include estilo.iuml
+title Diagrama de Secuencia – CU-11 Inmovilizar Lote
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-11
+actor "Técnico de\nCalidad" as act
+boundary "i_principal" as ip
+boundary "i_certifi-\ncacion" as ic
+control "c_emitir\nCertificado" as cec
+control "c_inmovilizar\nLote" as cil
+control "c_bloquear\nOrdenes" as cbo
+control "c_notificar\nAlerta" as cna
+control "c_registrar\nBitacora" as crb
+entity "e_lote\nCosecha" as elc
+entity "e_orden\nPacking" as eop
+entity "e_bitacora" as ebi
+
+act -> ip : 1.0 emitirCertificado()
+activate ip
+ip -> ic : 1.1 abrir()
+activate ic
+deactivate ip
+
+act -> ic : 2.0 solicitarValidacion(id)
+ic -> cec : 2.1 emitir(lote)
+activate cec
+cec -> cil : 2.2 inmovilizarLote(lote, motivo)
+activate cil
+cil -> elc : 2.3 inmovilizar(motivo, fecha)
+activate elc
+deactivate elc
+cil -> cbo : 2.4 bloquearOrdenes(lote)
+activate cbo
+cbo -> eop : 2.5 bloquear()
+activate eop
+deactivate eop
+deactivate cbo
+cil -> cna : 2.6 notificarAlerta(lote)
+activate cna
+deactivate cna
+cil -> crb : 2.7 registrar(evento)
+activate crb
+crb -> ebi : 2.8 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+deactivate cil
+cec -> ic : 2.9 mostrar(alerta)
+deactivate cec
+deactivate ic
+@enduml

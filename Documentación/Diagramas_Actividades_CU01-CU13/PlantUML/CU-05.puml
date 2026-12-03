@@ -1,0 +1,85 @@
+@startuml CU-05_Generar_Orden_de_Packing
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-05 – Generar Orden de Packing
+
+|Supervisor de Packing|
+|Sistema|
+|Base de Datos|
+
+|Supervisor de Packing|
+start
+:Seleccionar módulo «Órdenes de Packing»
+y presionar «Nueva Orden»;
+|Sistema|
+:Desplegar Catálogo de Lotes con filtros
+(fundo, variedad, calibre, fecha de cosecha);
+|Supervisor de Packing|
+:Aplicar filtros de búsqueda;
+|Base de Datos|
+:Consultar lotes con stock disponible
+según filtros (excluye lotes inmovilizados);
+|Sistema|
+if (¿Existen lotes con stock disponible?) then ([Sí])
+  :Mostrar lotes disponibles;
+else ([No] FA-3.1)
+  :Mostrar «No se encontraron lotes con stock
+  disponible para los filtros seleccionados»;
+  stop
+  note right: **Fin (Sin lotes)**
+endif
+|Supervisor de Packing|
+:Seleccionar Lote de Cosecha;
+|Base de Datos|
+:Consultar stock del lote y cantidades
+comprometidas en órdenes «Pendiente»
+y «En Proceso» del mismo lote;
+|Sistema|
+:Calcular stock disponible no comprometido
+(stock del lote – cantidades comprometidas);
+:Mostrar stock disponible no comprometido (kg);
+|Supervisor de Packing|
+repeat :Ingresar cantidad (kg), presentación y observaciones;
+  :Presionar «Generar Orden»;
+  |Base de Datos|
+  :Recalcular stock disponible
+  no comprometido del lote;
+  |Sistema|
+  :Validar cantidad solicitada contra
+  stock disponible no comprometido;
+backward:Mostrar «La cantidad solicitada ([X] kg) supera
+el stock disponible no comprometido del lote ([Y] kg).
+Ajuste la cantidad»;
+repeat while (¿Cantidad ≤ stock disponible no comprometido?) is ([No] FA-7.1) not ([Sí])
+|Base de Datos|
+:Crear Orden de Packing en estado «Pendiente»
+con código correlativo;
+:Registrar generación de la orden en bitácora
+(usuario, fecha, hora, IP);
+|Sistema|
+:Mostrar resumen de la orden
+con opción de impresión;
+|Supervisor de Packing|
+:Revisar o imprimir la orden;
+stop
+note right: **Fin (Éxito)**
+
+legend bottom left
+  **Criterio de negocio – RN-01 Obligatoriedad de Trazabilidad de Origen**
+  Toda Orden de Packing se genera a partir de un único Lote de Cosecha del Catálogo
+  de Lotes. La suma de cantidades de las órdenes abiertas de un lote no puede superar
+  su stock disponible, de modo que toda caja futura tenga respaldo de origen.
+endlegend
+@enduml

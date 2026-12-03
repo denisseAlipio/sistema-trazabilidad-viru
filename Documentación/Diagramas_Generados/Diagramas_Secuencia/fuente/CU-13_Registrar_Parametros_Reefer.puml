@@ -1,0 +1,68 @@
+@startuml CU-13_Secuencia_Registrar_Parametros_Reefer
+!include estilo.iuml
+title Diagrama de Secuencia – CU-13 Registrar Parámetros Reefer
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-13
+actor "Jefe de\nDespacho" as act
+boundary "i_principal" as ip
+boundary "i_despacho\nReefer" as idr
+boundary "i_parametros\nReefer" as ipr
+control "c_obtener\nRangos" as cor
+control "c_validar\nHumedad" as cvh
+control "c_validar\nTemperatura" as cvt
+control "c_validar\nPrecinto" as cvp
+control "c_registrar\nParametros\nReefer" as crp
+control "c_registrar\nBitacora" as crb
+entity "e_protocolo\nFrio" as epf
+entity "e_contenedor\nReefer" as ecr
+entity "e_bitacora" as ebi
+
+act -> ip : 1.0 despachoReefer()
+activate ip
+ip -> idr : 1.1 abrir()
+activate idr
+deactivate ip
+
+act -> idr : 2.0 registrarParametros(lotes)
+idr -> ipr : 2.1 abrir(producto)
+activate ipr
+ipr -> cor : 2.2 obtenerRangos(producto)
+activate cor
+cor -> epf : 2.3 rangos=buscarPorProducto():Protocolo
+activate epf
+deactivate epf
+cor -> ipr : 2.4 mostrar(rangos)
+deactivate cor
+
+act -> ipr : 3.0 ingresar(temp, humedad, precinto)
+ipr -> cvh : 3.1 validarHumedad(humedad):bool
+activate cvh
+cvh -> epf : 3.2 getRangoHumedad()
+activate epf
+deactivate epf
+deactivate cvh
+ipr -> cvt : 3.3 validarTemperatura(temp):bool
+activate cvt
+cvt -> epf : 3.4 getRangoTemperatura()
+activate epf
+deactivate epf
+deactivate cvt
+ipr -> cvp : 3.5 validarPrecinto(precinto):bool
+activate cvp
+deactivate cvp
+ipr -> crp : 3.6 registrarParametros(param)
+activate crp
+crp -> ecr : 3.7 guardar(contenedor)
+activate ecr
+deactivate ecr
+crp -> crb : 3.8 registrar(evento)
+activate crb
+crb -> ebi : 3.9 insertar(evento)
+activate ebi
+deactivate ebi
+deactivate crb
+crp -> ipr : 3.10 habilitarManifiesto()
+deactivate crp
+deactivate ipr
+deactivate idr
+@enduml

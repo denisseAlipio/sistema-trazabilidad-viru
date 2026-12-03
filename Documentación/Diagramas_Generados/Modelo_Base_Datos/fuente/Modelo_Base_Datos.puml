@@ -1,0 +1,209 @@
+@startuml Modelo_de_Base_de_Datos_ViruTrace
+!include ../../estilo_estructural.iuml
+title Modelo de Base de Datos – ViruTrace (Oracle 21c XE · esquema XEPDB1)
+hide circle
+hide stereotype
+skinparam linetype polyline
+skinparam nodesep 55
+skinparam ranksep 90
+skinparam class {
+  AttributeFontSize 12
+  BackgroundColor<<seguridad>> #F1F5F9
+  HeaderBackgroundColor<<seguridad>> #CBD5E1
+  BackgroundColor<<catalogo>> #FEFCE8
+  HeaderBackgroundColor<<catalogo>> #FDE68A
+  BackgroundColor<<despacho>> #EFF6FF
+  HeaderBackgroundColor<<despacho>> #BFDBFE
+  BackgroundColor<<leyenda>> #F8FAFC
+  HeaderBackgroundColor<<leyenda>> #E2E8F0
+  BorderColor<<leyenda>> #94A3B8
+}
+
+' PK = clave primaria · FK = clave foránea · UQ = valor único · * = obligatorio (NOT NULL)
+' Todas las PK son NUMBER(19) GENERATED AS IDENTITY.
+
+entity "USUARIO" as usuario <<seguridad>> {
+  * **id_usuario** : NUMBER(19) <<PK>>
+  --
+  * username : VARCHAR2(50) <<UQ>>
+  * email : VARCHAR2(120) <<UQ>>
+  * nombres : VARCHAR2(80)
+  * apellidos : VARCHAR2(80)
+  * password_hash : VARCHAR2(100)
+  * rol : VARCHAR2(20)
+  * activo : NUMBER(1)
+  * intentos_fallidos : NUMBER(10)
+    bloqueado_hasta : TIMESTAMP
+  * fecha_creacion : TIMESTAMP
+}
+
+entity "TOKEN_RECUPERACION" as token <<seguridad>> {
+  * **id_token** : NUMBER(19) <<PK>>
+  --
+  * id_usuario : NUMBER(19) <<FK>>
+  * token_hash : VARCHAR2(64) <<UQ>>
+  * fecha_creacion : TIMESTAMP
+  * fecha_expiracion : TIMESTAMP
+  * usado : NUMBER(1)
+}
+
+entity "BITACORA" as bitacora <<seguridad>> {
+  * **id_bitacora** : NUMBER(19) <<PK>>
+  --
+    id_usuario : NUMBER(19) <<FK>>
+  * fecha_hora : TIMESTAMP
+  * ip_origen : VARCHAR2(45)
+  * accion : VARCHAR2(60)
+    entidad : VARCHAR2(60)
+    id_entidad : NUMBER(19)
+    detalle : VARCHAR2(1000)
+  * resultado : VARCHAR2(20)
+}
+
+entity "PRODUCTO" as producto <<catalogo>> {
+  * **id_producto** : NUMBER(19) <<PK>>
+  --
+  * nombre : VARCHAR2(80) <<UQ>>
+    descripcion : VARCHAR2(200)
+}
+
+entity "PROTOCOLO_FRIO" as protocolo <<catalogo>> {
+  * **id_protocolo** : NUMBER(19) <<PK>>
+  --
+  * id_producto : NUMBER(19) <<FK>> <<UQ>>
+  * temperatura_min_c : NUMBER(5,2)
+  * temperatura_max_c : NUMBER(5,2)
+  * humedad_min_pct : NUMBER(5,2)
+  * humedad_max_pct : NUMBER(5,2)
+  * referencial : NUMBER(1)
+  * fecha_actualizacion : TIMESTAMP
+}
+
+entity "LOTE_COSECHA" as lote {
+  * **id_lote** : NUMBER(19) <<PK>>
+  --
+  * id_producto : NUMBER(19) <<FK>>
+    id_manifiesto : NUMBER(19) <<FK>>
+  * codigo_lote : VARCHAR2(20) <<UQ>>
+  * codigo_productor : VARCHAR2(20)
+  * fundo : VARCHAR2(80)
+  * parcela : VARCHAR2(40)
+  * variedad : VARCHAR2(60)
+  * calibre : VARCHAR2(20)
+  * fecha_cosecha : DATE
+  * peso_inicial_kg : NUMBER(10,2)
+  * stock_actual_kg : NUMBER(10,2)
+  * estado : VARCHAR2(15)
+    motivo_inmovilizacion : VARCHAR2(300)
+    fecha_ultima_no_conformidad : TIMESTAMP
+}
+
+entity "ORDEN_PACKING" as orden {
+  * **id_orden** : NUMBER(19) <<PK>>
+  --
+  * id_lote : NUMBER(19) <<FK>>
+  * id_supervisor : NUMBER(19) <<FK>>
+  * codigo_orden : VARCHAR2(20) <<UQ>>
+  * cantidad_kg : NUMBER(10,2)
+  * presentacion : VARCHAR2(60)
+    observaciones : VARCHAR2(300)
+  * estado : VARCHAR2(15)
+  * bloqueada : NUMBER(1)
+  * fecha_creacion : TIMESTAMP
+    fecha_completado : TIMESTAMP
+}
+
+entity "CAJA" as caja {
+  * **id_caja** : NUMBER(19) <<PK>>
+  --
+  * id_orden : NUMBER(19) <<FK>>
+  * id_usuario_registro : NUMBER(19) <<FK>>
+    id_certificado : NUMBER(19) <<FK>>
+  * codigo_trazabilidad : VARCHAR2(20) <<UQ>>
+  * tipo_unidad : VARCHAR2(10)
+  * peso_neto_kg : NUMBER(8,2)
+  * tipo_empaque : VARCHAR2(60)
+  * presentacion : VARCHAR2(60)
+  * fecha_hora_registro : TIMESTAMP
+}
+
+entity "CERTIFICADO_TRAZABILIDAD" as certTraz {
+  * **id_certificado** : NUMBER(19) <<PK>>
+  --
+  * id_lote : NUMBER(19) <<FK>> <<UQ>>
+  * id_tecnico : NUMBER(19) <<FK>>
+  * codigo_certificado : VARCHAR2(20) <<UQ>>
+  * fecha_emision : TIMESTAMP
+  * resultado_senasa : VARCHAR2(20)
+  * total_cajas : NUMBER(10)
+  * peso_total_kg : NUMBER(10,2)
+}
+
+entity "CERTIFICADO_FITOSANITARIO" as certFito {
+  * **id_cert_fito** : NUMBER(19) <<PK>>
+  --
+  * id_lote : NUMBER(19) <<FK>> <<UQ>>
+  * numero_certificado : VARCHAR2(30) <<UQ>>
+  * fecha_emision : DATE
+  * fecha_vencimiento : DATE
+  * estado : VARCHAR2(10)
+    codigo_consulta_remota : VARCHAR2(40)
+}
+
+entity "MANIFIESTO_CARGA" as manifiesto <<despacho>> {
+  * **id_manifiesto** : NUMBER(19) <<PK>>
+  --
+  * id_jefe_despacho : NUMBER(19) <<FK>>
+  * id_contenedor : NUMBER(19) <<FK>> <<UQ>>
+  * codigo_manifiesto : VARCHAR2(20) <<UQ>>
+  * fecha_emision : TIMESTAMP
+  * total_lotes : NUMBER(10)
+  * peso_total_kg : NUMBER(10,2)
+  * bloqueado : NUMBER(1)
+}
+
+entity "CONTENEDOR_REEFER" as contenedor <<despacho>> {
+  * **id_contenedor** : NUMBER(19) <<PK>>
+  --
+  * id_protocolo : NUMBER(19) <<FK>>
+  * numero_contenedor : VARCHAR2(20)
+  * temperatura_set_point_c : NUMBER(5,2)
+  * humedad_relativa_pct : NUMBER(5,2)
+  * numero_precinto : VARCHAR2(30) <<UQ>>
+  * fecha_registro : TIMESTAMP
+}
+
+' --- Relaciones (pata de gallo), con dirección para que quede horizontal ---
+token }o-right-|| usuario : solicita
+usuario |o-right-o{ bitacora : realiza
+
+usuario ||-down-o{ orden : genera
+usuario ||-down-o{ caja : registra
+usuario ||-down-o{ certTraz : emite
+usuario ||-down-o{ manifiesto : genera
+
+caja }o-left-|| orden : contiene
+certTraz |o-left-o{ caja : ampara
+manifiesto ||-right-|| contenedor : transporta
+
+lote ||-up-o{ orden : origina
+lote ||-up-o| certTraz : certifica
+manifiesto |o-down-|{ lote : despacha
+certFito |o-right-|| lote : respalda
+lote }o-right-|| producto : clasifica
+producto ||-right-o| protocolo : define
+contenedor }o-down-|| protocolo : cumple
+
+entity "Leyenda" as leyenda <<leyenda>> {
+  {field} <back:#99F6E4>     </back> Trazabilidad y calidad
+  {field} <back:#BFDBFE>     </back> Despacho Reefer (CU-12, CU-13)
+  {field} <back:#FDE68A>     </back> Catálogo
+  {field} <back:#CBD5E1>     </back> Seguridad y auditoría
+  {field} ● obligatorio (NOT NULL) · PK clave primaria
+  {field} FK clave foránea · UQ valor único
+  {field} //rol// y //estado// guardan el nombre de una enumeración.
+  {field} BITACORA solo admite INSERT: el trigger
+  {field} TRG_BITACORA_INALTERABLE rechaza UPDATE y DELETE (RN-06).
+}
+leyenda -[hidden]up- orden
+@enduml

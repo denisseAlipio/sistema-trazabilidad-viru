@@ -1,0 +1,439 @@
+/* ==========================================================================
+   ViruTrace - Hoja de estilos propia (se aplica encima de Bootstrap 5)
+   --------------------------------------------------------------------------
+   1. Colores y tipografia          5. Tablas, estados y codigos
+   2. Botones y campos (RNF-03)     6. Etiqueta de caja y documentos
+   3. Estructura: menu y barra      7. Inicio de sesion
+   4. Paneles: indicadores, etc.    8. Impresion
+   ========================================================================== */
+
+/* ---------- 1. Colores y tipografia ---------- */
+:root {
+  --vt-verde: #1f6f50;          /* color de marca */
+  --vt-verde-osc: #174f3a;
+  --vt-verde-noche: #123628;    /* menu lateral */
+  --vt-verde-claro: #e3f4ea;
+  --vt-fondo: #f3f5f4;
+  --vt-borde: #d5dad8;
+  --vt-texto: #1f2d2a;
+  --vt-suave: #5d6c68;
+  --vt-rojo: #b3261e;
+  --vt-rojo-claro: #fbe9e7;
+  --vt-ambar: #8a5a00;
+  --vt-ambar-claro: #fff4d6;
+  --vt-azul: #2f6fb3;
+  --vt-azul-claro: #e4eef9;
+
+  /* Color de acento: cambia segun el rol (ver mas abajo). */
+  --vt-acento: var(--vt-verde);
+  --vt-acento-claro: var(--vt-verde-claro);
+}
+
+/* Cada rol tiene su propio color de acento, sin perder el verde de marca. */
+body.rol-supervisor_packing { --vt-acento: #a8650f; --vt-acento-claro: #fbf0dc; } /* carton de empaque */
+body.rol-tecnico_calidad    { --vt-acento: #2f6fb3; --vt-acento-claro: #e4eef9; } /* sello de calidad  */
+body.rol-jefe_despacho      { --vt-acento: #0f7c8a; --vt-acento-claro: #dff3f5; } /* cadena de frio    */
+body.rol-administrador      { --vt-acento: #46535a; --vt-acento-claro: #e9edef; } /* administracion    */
+
+body {
+  background: var(--vt-fondo);
+  color: var(--vt-texto);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+}
+
+h1, h2, h3, .h1, .h2, .h3 {
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+a { color: var(--vt-verde); }
+a:hover { color: var(--vt-verde-osc); }
+
+/* Codigos de lote, orden, caja y certificado: letra de ancho fijo, como en una etiqueta. */
+.vt-codigo {
+  font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vt-numero { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vt-suave  { color: var(--vt-suave); }
+
+/* ---------- 2. Botones y campos (RNF-03: minimo 48 x 48 px) ---------- */
+.btn {
+  min-height: 48px;
+  min-width: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  font-weight: 600;
+  border-radius: 10px;
+  padding-inline: 1.1rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--vt-verde);
+  --bs-btn-border-color: var(--vt-verde);
+  --bs-btn-hover-bg: var(--vt-verde-osc);
+  --bs-btn-hover-border-color: var(--vt-verde-osc);
+  --bs-btn-active-bg: var(--vt-verde-noche);
+  --bs-btn-active-border-color: var(--vt-verde-noche);
+  --bs-btn-disabled-bg: #8fb5a5;
+  --bs-btn-disabled-border-color: #8fb5a5;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--vt-verde);
+  --bs-btn-border-color: var(--vt-verde);
+  --bs-btn-hover-bg: var(--vt-verde);
+  --bs-btn-hover-border-color: var(--vt-verde);
+  --bs-btn-active-bg: var(--vt-verde-osc);
+  --bs-btn-active-border-color: var(--vt-verde-osc);
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.vt-enlace:focus-visible,
+.vt-accion:focus-visible {
+  outline: 3px solid rgba(31, 111, 80, .45);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.form-control, .form-select {
+  min-height: 48px;
+  border-color: #aeb8b4;
+  border-radius: 10px;
+}
+.form-control:focus, .form-select:focus { border-color: var(--vt-verde); }
+.form-label { font-weight: 600; margin-bottom: .3rem; }
+.form-text  { color: var(--vt-suave); }
+
+/* ---------- 3. Estructura: menu lateral y barra superior ---------- */
+.vt-app { display: flex; min-height: 100vh; }
+
+.vt-lateral {
+  --bs-offcanvas-width: 272px;
+  --bs-offcanvas-bg: var(--vt-verde-noche);
+}
+
+.vt-lateral-interior {
+  width: 272px;
+  min-height: 100%;
+  background: var(--vt-verde-noche);
+  color: #dfe9e4;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem .9rem;
+}
+
+@media (min-width: 992px) {
+  .vt-lateral { width: 272px; flex-shrink: 0; }
+  .vt-lateral-interior { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+}
+
+.vt-marca {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .3rem .5rem 1rem;
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.vt-marca:hover { color: #fff; }
+
+.vt-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--vt-verde);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+/* Tarjeta que indica en que espacio de trabajo (rol) se encuentra el usuario. */
+.vt-rol {
+  background: rgba(255, 255, 255, .08);
+  border-left: 5px solid var(--vt-acento);
+  border-radius: 10px;
+  padding: .65rem .8rem;
+  margin: 0 .2rem 1rem;
+}
+.vt-rol small  { display: block; color: #a9bdb4; }
+.vt-rol strong { color: #fff; }
+
+.vt-enlace {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 48px;
+  padding: .55rem .8rem;
+  margin-bottom: .2rem;
+  border-radius: 10px;
+  color: #dfe9e4;
+  text-decoration: none;
+  font-weight: 500;
+}
+.vt-enlace i { font-size: 1.15rem; width: 1.4rem; text-align: center; }
+.vt-enlace:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.vt-enlace.activo { background: #fff; color: var(--vt-verde-noche); font-weight: 700; }
+
+.vt-pie-lateral { margin-top: auto; padding: .8rem .5rem 0; font-size: .82rem; color: #a9bdb4; }
+
+.vt-principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.vt-barra {
+  background: #fff;
+  border-bottom: 1px solid var(--vt-borde);
+  padding: .6rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+.vt-barra h1 { font-size: 1.25rem; margin: 0; flex: 1; min-width: 0; }
+
+.vt-quien { text-align: right; line-height: 1.2; }
+.vt-quien span { display: block; font-size: .85rem; color: var(--vt-suave); }
+
+.vt-contenido { padding: 1.5rem 1.25rem 3rem; max-width: 1320px; width: 100%; }
+
+/* ---------- 4. Paneles: espacio de trabajo, indicadores, accesos ---------- */
+.vt-espacio {
+  background: #fff;
+  border: 1px solid var(--vt-borde);
+  border-left: 8px solid var(--vt-acento);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.vt-espacio h2 { font-size: 1.6rem; margin: 0 0 .2rem; }
+.vt-espacio p  { margin: 0; color: var(--vt-suave); max-width: 62ch; }
+
+.vt-indicador {
+  background: #fff;
+  border: 1px solid var(--vt-borde);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+a.vt-indicador:hover { border-color: var(--vt-acento); color: inherit; }
+.vt-indicador .icono {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--vt-acento-claro);
+  color: var(--vt-acento);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+.vt-indicador .valor { font-size: 1.7rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vt-indicador .nombre { color: var(--vt-suave); font-size: .92rem; }
+.vt-indicador.alerta .icono { background: var(--vt-rojo-claro); color: var(--vt-rojo); }
+.vt-indicador.alerta .valor { color: var(--vt-rojo); }
+/* Dentro de una tarjeta (formularios de orden y caja) el indicador mide lo que su
+   contenido: con height:100% ocupaba toda la columna y la tarjeta lo recortaba. */
+.vt-tarjeta .cuerpo .vt-indicador { height: auto; }
+
+.vt-tarjeta {
+  background: #fff;
+  border: 1px solid var(--vt-borde);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.vt-tarjeta > .cabecera {
+  padding: .85rem 1.1rem;
+  border-bottom: 1px solid var(--vt-borde);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.vt-tarjeta > .cabecera h2,
+.vt-tarjeta > .cabecera h3 { font-size: 1.05rem; margin: 0; }
+.vt-tarjeta > .cuerpo { padding: 1.1rem; }
+
+.vt-accion {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 64px;
+  padding: .8rem 1rem;
+  border: 1px solid var(--vt-borde);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--vt-texto);
+  text-decoration: none;
+  font-weight: 600;
+}
+.vt-accion i { font-size: 1.5rem; color: var(--vt-acento); }
+.vt-accion small { display: block; font-weight: 400; color: var(--vt-suave); }
+.vt-accion:hover { border-color: var(--vt-acento); background: var(--vt-acento-claro); color: var(--vt-texto); }
+
+/* Lista de actividad reciente */
+.vt-actividad { list-style: none; margin: 0; padding: 0; }
+.vt-actividad li { display: flex; gap: .75rem; padding: .7rem 1.1rem; border-bottom: 1px solid #eceeed; }
+.vt-actividad li:last-child { border-bottom: 0; }
+.vt-actividad .punto {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--vt-verde); margin-top: .45rem; flex-shrink: 0;
+}
+.vt-actividad .punto.fallo { background: var(--vt-rojo); }
+.vt-actividad .texto { flex: 1; min-width: 0; }
+.vt-actividad .texto small { display: block; color: var(--vt-suave); }
+
+.vt-vacio { padding: 1.5rem 1.1rem; color: var(--vt-suave); }
+.vt-vacio i { font-size: 1.4rem; margin-right: .4rem; vertical-align: -.15rem; }
+
+/* Barra de avance de una orden (peso empacado / cantidad de la orden) */
+.vt-avance { height: 10px; background: #e6eae8; border-radius: 999px; overflow: hidden; min-width: 90px; }
+.vt-avance > div { height: 100%; background: var(--vt-verde); }
+
+/* Dato con etiqueta (fichas y resumenes) */
+.vt-dato { margin-bottom: .9rem; }
+.vt-dato dt { font-weight: 400; color: var(--vt-suave); font-size: .9rem; }
+.vt-dato dd { font-weight: 600; margin: 0; }
+
+/* ---------- 5. Tablas, estados y avisos ---------- */
+.table { --bs-table-bg: transparent; margin-bottom: 0; }
+.table > thead th {
+  background: #f7f9f8;
+  color: var(--vt-suave);
+  font-weight: 600;
+  font-size: .9rem;
+  border-bottom: 1px solid var(--vt-borde);
+  white-space: nowrap;
+}
+.table > tbody td { vertical-align: middle; }
+.table > :not(caption) > * > * { padding: .7rem 1rem; }
+
+.vt-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.vt-estado.ok      { background: var(--vt-verde-claro); color: var(--vt-verde-osc); }
+.vt-estado.espera  { background: var(--vt-ambar-claro); color: var(--vt-ambar); }
+.vt-estado.proceso { background: var(--vt-azul-claro);  color: #1d4f85; }
+.vt-estado.riesgo  { background: var(--vt-rojo-claro);  color: var(--vt-rojo); }
+.vt-estado.neutro  { background: #e9edef; color: #46535a; }
+
+.alert { border-radius: 12px; }
+
+/* Cadena de trazabilidad: caja <- orden <- lote <- producto */
+.vt-cadena { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
+.vt-cadena .eslabon {
+  flex: 1 1 150px;
+  border: 1px solid var(--vt-borde);
+  border-top: 5px solid var(--vt-acento);
+  border-radius: 10px;
+  padding: .7rem .9rem;
+  background: #fff;
+}
+.vt-cadena .eslabon small { display: block; color: var(--vt-suave); }
+.vt-cadena .flecha { display: grid; place-items: center; color: var(--vt-suave); font-size: 1.3rem; }
+
+/* ---------- 6. Etiqueta de caja y documentos imprimibles ---------- */
+.vt-etiqueta {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border: 2px solid #1f2d2a;
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+}
+.vt-etiqueta .titulo { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1f2d2a; padding-bottom: .4rem; margin-bottom: .7rem; }
+.vt-etiqueta .codigo-grande { font-size: 1.5rem; }
+.vt-etiqueta img.qr { width: 190px; height: 190px; image-rendering: pixelated; }
+.vt-etiqueta img.barras { width: 100%; height: 70px; image-rendering: pixelated; }
+
+.vt-documento {
+  background: #fff;
+  border: 1px solid var(--vt-borde);
+  border-radius: 6px;
+  max-width: 860px;
+  padding: 2.5rem 2.75rem;
+}
+.vt-documento .encabezado { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 3px solid var(--vt-verde); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+.vt-documento h2 { font-size: 1.5rem; margin: 0; }
+
+/* ---------- 7. Inicio de sesion ---------- */
+body.vt-login { background: var(--vt-fondo); }
+.vt-login-marco { min-height: 100vh; display: grid; grid-template-columns: 1fr; }
+@media (min-width: 992px) { .vt-login-marco { grid-template-columns: 1.1fr 1fr; } }
+
+.vt-login-marca {
+  background: var(--vt-verde-noche);
+  color: #dfe9e4;
+  padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.vt-login-marca h1 { color: #fff; font-size: clamp(2rem, 4vw, 3rem); margin: 1.2rem 0 .5rem; }
+.vt-login-marca p { max-width: 46ch; font-size: 1.1rem; }
+
+.vt-login-cadena { list-style: none; padding: 0; margin: 2rem 0 0; max-width: 360px; }
+.vt-login-cadena li {
+  position: relative;
+  padding: .55rem 0 .55rem 2.4rem;
+  color: #fff;
+  font-weight: 600;
+}
+.vt-login-cadena li small { display: block; font-weight: 400; color: #a9bdb4; }
+.vt-login-cadena li::before {       /* eslabon */
+  content: "";
+  position: absolute; left: .35rem; top: 1rem;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #fff;
+}
+.vt-login-cadena li::after {        /* linea que une los eslabones */
+  content: "";
+  position: absolute; left: calc(.35rem + 6px); top: 1.9rem; bottom: -.9rem;
+  width: 2px; background: rgba(255, 255, 255, .35);
+}
+.vt-login-cadena li:last-child::after { display: none; }
+
+.vt-login-formulario { display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; }
+.vt-login-caja { width: 100%; max-width: 400px; }
+.vt-login-caja h2 { font-size: 1.7rem; }
+
+/* ---------- 8. Impresion (etiquetas, ordenes y certificados) ---------- */
+@media print {
+  .vt-lateral, .vt-barra, .no-imprimir, .alert { display: none !important; }
+  body { background: #fff; }
+  .vt-contenido { padding: 0; max-width: none; }
+  .vt-tarjeta, .vt-documento { border: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

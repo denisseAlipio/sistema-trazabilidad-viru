@@ -1,0 +1,93 @@
+@startuml CU-12_Generar_Manifiesto_de_Carga
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #1F3864
+skinparam ActivityBackgroundColor #6FA8DC
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #6FA8DC
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam SwimlaneBorderColor #1F3864
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBackgroundColor #FFFFFF
+skinparam NoteBorderColor #1F3864
+skinparam LegendBackgroundColor #F2F2F2
+skinparam LegendBorderColor #1F3864
+title CU-12 – Generar Manifiesto de Carga
+
+|Jefe de Despacho|
+|Sistema|
+|«Sistema Externo» SENASA|
+|Base de Datos|
+
+|Jefe de Despacho|
+start
+:Seleccionar módulo «Despacho Reefer»
+y presionar «Nuevo Manifiesto»;
+|Base de Datos|
+:Consultar lotes con Certificado de Trazabilidad,
+no inmovilizados y no despachados;
+|Sistema|
+if (¿Existen lotes certificados disponibles?) then ([Sí])
+  :Mostrar lista de lotes disponibles para despacho;
+else ([No] FA-2.1)
+  :Mostrar «No existen lotes con certificación de
+  trazabilidad vigente disponibles para despacho»;
+  stop
+  note right: **Fin (Sin lotes)**
+endif
+|Jefe de Despacho|
+:Seleccionar lote(s) a consolidar e ingresar
+código del Contenedor Reefer asignado;
+|Sistema|
+:Solicitar verificación de vigencia de los
+Certificados Fitosanitarios de los lotes;
+|«Sistema Externo» SENASA|
+:Verificar vigencia de los Certificados
+Fitosanitarios (Vigente / Expirado / Revocado);
+|Sistema|
+if (¿Respuesta de SENASA recibida?) then ([Sí])
+else ([No] FA-4.2)
+  |Base de Datos|
+  :Registrar evento de error de
+  comunicación en bitácora;
+  |Sistema|
+  :Mostrar «No se pudo verificar la vigencia del
+  Certificado Fitosanitario. Intente nuevamente»;
+  stop
+  note right: **Fin (Sin verificación)**
+endif
+if (¿Certificados vigentes?) then ([Sí])
+else ([No] FA-4.1)
+  :Mostrar «El Certificado Fitosanitario del lote
+  [ID] no se encuentra vigente (Estado: [Expirado/Revocado]).
+  No es posible generar el Manifiesto de Carga.
+  Contacte al área de calidad»;
+  stop
+  note right: **Fin (Rechazado)**
+endif
+#FFE599:«include»
+CU-13 Registrar Parámetros Reefer;
+|Base de Datos|
+:Generar Manifiesto de Carga con identificador
+correlativo único (contenedor, lotes, parámetros Reefer,
+precinto, certificados, Jefe emisor, fecha y hora);
+:Bloquear el Manifiesto contra duplicación o
+reutilización y marcar lotes como despachados;
+:Registrar emisión del Manifiesto en bitácora
+(usuario, fecha, hora, IP);
+|Sistema|
+:Mostrar Manifiesto en PDF
+con opción de impresión;
+|Jefe de Despacho|
+:Imprimir Manifiesto de Carga;
+stop
+note right: **Fin (Éxito)**
+
+legend bottom left
+  **Criterio de negocio – RN-04 Unicidad del Documento de Transporte**
+  Cada Contenedor Reefer consolidado se ampara en un único Manifiesto de Carga, que no
+  puede duplicarse ni reutilizarse. Solo se emite con Certificados Fitosanitarios
+  vigentes verificados en tiempo real con SENASA (RN-05).
+endlegend
+@enduml

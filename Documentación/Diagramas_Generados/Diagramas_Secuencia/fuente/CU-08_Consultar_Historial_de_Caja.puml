@@ -1,0 +1,50 @@
+@startuml CU-08_Secuencia_Consultar_Historial_de_Caja
+!include estilo.iuml
+title Diagrama de Secuencia – CU-08 Consultar Historial de Caja
+
+' Mismos objetos y enlaces que el diagrama de colaboración del CU-08
+actor "Técnico de\nCalidad" as act
+boundary "i_principal" as ip
+boundary "i_consulta\nTrazabilidad" as ict
+control "c_capturar\nCodigo" as ccc
+control "c_buscar\nCaja" as cbc
+control "c_obtener\nFicha\nTrazabilidad" as cof
+entity "e_registro\nCajas" as erc
+entity "e_orden\nPacking" as eop
+entity "e_lote\nCosecha" as elc
+entity "e_usuario" as eus
+
+act -> ip : 1.0 consultarTrazabilidad()
+activate ip
+ip -> ict : 1.1 abrir()
+activate ict
+deactivate ip
+
+act -> ict : 2.0 ingresarCodigo(codigo)
+ict -> ccc : 2.1 capturarCodigo(codigo)
+activate ccc
+ccc -> cbc : 2.2 buscarCaja(cod)
+activate cbc
+cbc -> erc : 2.3 caja=buscarPorCodigo(cod):Caja
+activate erc
+deactivate erc
+cbc -> cof : 2.4 obtenerFicha(caja)
+activate cof
+cof -> erc : 2.5 datos=getDatos():Caja
+activate erc
+deactivate erc
+cof -> eop : 2.6 orden=getOrden():Orden
+activate eop
+deactivate eop
+cof -> elc : 2.7 lote=getLote():Lote
+activate elc
+deactivate elc
+cof -> eus : 2.8 sup=getSupervisor():Usuario
+activate eus
+deactivate eus
+cof -> ict : 2.9 mostrar(ficha)
+deactivate cof
+deactivate cbc
+deactivate ccc
+deactivate ict
+@enduml

@@ -1,0 +1,256 @@
+@startuml Clases_Modelo
+' Diagrama de clases de diseno - Clases de entidad (seccion 3.5 del informe)
+!pragma layout smetana
+hide circle
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam ArrowColor #1F3864
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #1F3864
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+  HeaderBackgroundColor #6FA8DC
+  FontStyle bold
+  FontSize 13
+  AttributeFontSize 12
+  StereotypeFontSize 11
+}
+skinparam class<<enumeration>> {
+  HeaderBackgroundColor #FFE599
+}
+skinparam class<<soporte>> {
+  HeaderBackgroundColor #CFCFCF
+}
+skinparam class<<catalogo>> {
+  HeaderBackgroundColor #B6D7A8
+}
+skinparam class<<embeddable>> {
+  HeaderBackgroundColor #D9D2E9
+}
+hide <<soporte>> stereotype
+hide <<catalogo>> stereotype
+skinparam legend {
+  BackgroundColor #F7F7F7
+  BorderColor #1F3864
+  FontSize 11
+}
+
+title Diagrama de Clases – Clases de entidad (paquete model)
+
+class Usuario <<soporte>> {
+  - id : Long
+  - username : String
+  - email : String
+  - nombres : String
+  - apellidos : String
+  - passwordHash : String
+  - rol : Rol
+  - activo : boolean
+  - intentosFallidos : int
+  - bloqueadoHasta : LocalDateTime
+  - tokenRecuperacionHash : String
+  - tokenExpiraEn : LocalDateTime
+  --
+  + estaBloqueado() : boolean
+  + registrarIntentoFallido() : void
+  + reiniciarIntentos() : void
+}
+
+class Bitacora <<soporte>> {
+  - id : Long
+  - fechaHora : LocalDateTime
+  - ipOrigen : String
+  - accion : String
+  - entidad : String
+  - idEntidad : Long
+  - detalle : String
+  - resultado : String
+}
+
+class Producto <<catalogo>> {
+  - id : Long
+  - nombre : String
+  - descripcion : String
+}
+
+class ProtocoloFrio <<catalogo>> {
+  - id : Long
+  - tempMinC : BigDecimal
+  - tempMaxC : BigDecimal
+  - hrMinPct : BigDecimal
+  - hrMaxPct : BigDecimal
+  - origen : String
+  --
+  + temperaturaEnRango(t : BigDecimal) : boolean
+  + humedadEnRango(h : BigDecimal) : boolean
+}
+
+class LoteCosecha {
+  - id : Long
+  - codigoLote : String
+  - codigoProductor : String
+  - fundo : String
+  - parcela : String
+  - variedad : String
+  - calibre : String
+  - fechaCosecha : LocalDate
+  - pesoInicialKg : BigDecimal
+  - stockActualKg : BigDecimal
+  - estado : EstadoLote
+  - motivoInmovilizacion : String
+  - fechaUltimaNoConformidad : LocalDateTime
+  --
+  + stockNoComprometido() : BigDecimal
+  + validarStock(peso : BigDecimal) : boolean
+  + descontarStock(peso : BigDecimal) : void
+  + inmovilizar(motivo : String) : void
+  + levantarInmovilizacion() : void
+  + estaCertificado() : boolean
+  + estaDespachado() : boolean
+  + admiteNuevasOrdenes() : boolean
+  + disponibleParaDespacho() : boolean
+}
+
+class OrdenPacking {
+  - id : Long
+  - codigoOrden : String
+  - cantidadKg : BigDecimal
+  - presentacion : String
+  - observaciones : String
+  - estado : EstadoOrden
+  - bloqueada : boolean
+  - fechaCreacion : LocalDateTime
+  - fechaCompletado : LocalDateTime
+  --
+  + pesoEmpacado() : BigDecimal
+  + getSaldo() : BigDecimal
+  + actualizarEstado() : void
+  + cambiarEstado(nuevo : EstadoOrden) : void
+  + bloquear() : void
+  + desbloquear() : void
+}
+
+class Caja {
+  - id : Long
+  - codigoTrazabilidad : String
+  - tipoUnidad : TipoUnidad
+  - pesoNetoKg : BigDecimal
+  - tipoEmpaque : String
+  - presentacion : String
+  - fechaHoraRegistro : LocalDateTime
+  --
+  + estaAmparada() : boolean
+}
+
+class CertificadoTrazabilidad {
+  - id : Long
+  - codigoCertificado : String
+  - fechaEmision : LocalDateTime
+  - resultadoSenasa : ResultadoValidacion
+  - totalCajas : int
+  - pesoTotalKg : BigDecimal
+}
+
+class CertificadoFitosanitario {
+  - id : Long
+  - numeroCertificado : String
+  - fechaEmision : LocalDate
+  - fechaVencimiento : LocalDate
+  - estado : EstadoCertificadoFito
+  - codigoConsultaRemota : String
+  --
+  + estaVigente(hoy : LocalDate) : boolean
+}
+
+class ManifiestoCarga {
+  - id : Long
+  - numeroCorrelativo : String
+  - fechaEmision : LocalDateTime
+}
+
+class ContenedorReefer <<embeddable>> {
+  - codigoContenedor : String
+  - tempSetPointC : BigDecimal
+  - humedadRelativaPct : BigDecimal
+  - numeroPrecinto : String
+  --
+  + registrarParametros(temp, humedad, precinto) : void
+}
+
+enum Rol <<enumeration>> {
+  SUPERVISOR_PACKING
+  TECNICO_CALIDAD
+  JEFE_DESPACHO
+  ADMINISTRADOR
+}
+enum EstadoLote <<enumeration>> {
+  HABILITADO
+  INMOVILIZADO
+}
+enum EstadoOrden <<enumeration>> {
+  PENDIENTE
+  EN_PROCESO
+  COMPLETADO
+}
+enum TipoUnidad <<enumeration>> {
+  CAJA
+  PALLET
+}
+enum ResultadoValidacion <<enumeration>> {
+  CONFORME
+  NO_CONFORME
+  SIN_RESPUESTA
+  ERROR_CONEXION
+  ERROR_AUTENTICACION
+}
+enum ResultadoVigencia <<enumeration>> {
+  VIGENTE
+  EXPIRADO
+  REVOCADO
+  ERROR_COMUNICACION
+}
+enum EstadoCertificadoFito <<enumeration>> {
+  VIGENTE
+  EXPIRADO
+  REVOCADO
+}
+
+' ---------- Asociaciones de negocio ----------
+Producto "1" -- "0..1" ProtocoloFrio : define >
+Producto "1" -- "0..*" LoteCosecha : clasifica >
+LoteCosecha "1" -- "0..*" OrdenPacking : origina >
+OrdenPacking "1" -- "0..*" Caja : contiene >
+LoteCosecha "1" -- "0..1" CertificadoTrazabilidad : se certifica con >
+LoteCosecha "1" -- "0..1" CertificadoFitosanitario : posee >
+CertificadoTrazabilidad "0..1" -- "0..*" Caja : ampara >
+ManifiestoCarga "0..1" -- "1..*" LoteCosecha : consolida >
+ManifiestoCarga "1" *-- "1" ContenedorReefer : registra >
+
+' ---------- Responsables ----------
+Usuario "1" -- "0..*" OrdenPacking : supervisor >
+Usuario "1" -- "0..*" Caja : registra >
+Usuario "1" -- "0..*" CertificadoTrazabilidad : técnico emisor >
+Usuario "1" -- "0..*" ManifiestoCarga : jefe emisor >
+Usuario "0..1" -- "0..*" Bitacora : realiza >
+
+' ---------- Ubicacion de las enumeraciones ----------
+Rol -[hidden]right- EstadoLote
+EstadoLote -[hidden]right- EstadoOrden
+EstadoOrden -[hidden]right- TipoUnidad
+TipoUnidad -[hidden]right- ResultadoValidacion
+ResultadoValidacion -[hidden]right- ResultadoVigencia
+ResultadoVigencia -[hidden]right- EstadoCertificadoFito
+Caja -[hidden]down- EstadoOrden
+
+legend bottom left
+  **Leyenda**
+  <back:#6FA8DC>    </back> Entidad de negocio    <back:#B6D7A8>    </back> Catálogo y configuración    <back:#CFCFCF>    </back> Seguridad y auditoría    <back:#D9D2E9>    </back> Clase embebida (sin tabla propia)    <back:#FFE599>    </back> Enumeración
+  Visibilidad:  **-** privado   **+** público.   Los métodos //get/set// habituales se omiten por claridad.
+  Las condiciones «certificado» y «despachado» del lote no se guardan: se deducen de sus asociaciones.
+endlegend
+@enduml
