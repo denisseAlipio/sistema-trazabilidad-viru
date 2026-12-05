@@ -289,7 +289,7 @@ Para que el sistema se vea con información parecida a la real, la clase `config
 | Cajas y pallets | 24 | Cada una con su código `CJ-…` y su QR |
 | Certificados de trazabilidad | 5 | Lotes 0101, 0102, 0103, 0105 y 0109 |
 | Lote inmovilizado | 1 | `L-2026-0106` (SENASA simulado responde No Conforme); su orden pendiente quedó bloqueada |
-| Manifiestos de carga | 2 | Contenedor `VTCU4810021` (lotes 0101 y 0102, espárrago) y `VTCU4810038` (lote 0105, arándano) |
+| Manifiestos de carga | 2 | `MC-2026-00003`: contenedor `VTCU4810021`, lotes 0101 y 0102 (espárrago, 1 460 kg). `MC-2026-00004`: contenedor `VTCU4810038`, lote 0105 (arándano, 328,5 kg) |
 
 Lotes que quedan listos para probar en pantalla:
 - **Para despachar:** `L-2026-0103` (espárrago) y `L-2026-0109` (palta) ya están certificados.
