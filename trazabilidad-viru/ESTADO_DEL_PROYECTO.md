@@ -1,8 +1,8 @@
 # ViruTrace — Estado del proyecto (explicado fácil)
 
-Última actualización: 02/12/2026.
+Última actualización: 04/12/2026.
 
-> **En pocas palabras:** ViruTrace es una página web que sigue el camino de cada caja de fruta de Virú S.A., desde el campo hasta el contenedor que viaja en el barco. Ya está terminada la versión 2: todas las pantallas funcionan, los datos se guardan en Oracle, las **37 pruebas automáticas pasan** y cada flujo se probó a mano en el navegador.
+> **En pocas palabras:** ViruTrace es una página web que sigue el camino de cada caja de fruta de Virú S.A., desde el campo hasta el contenedor que viaja en el barco. Ya está terminada la versión 2: todas las pantallas funcionan, los datos se guardan en Oracle, las **38 pruebas automáticas pasan** y cada flujo se probó a mano en el navegador.
 
 Este documento sirve para **entender el sistema y explicarlo al docente**. Primero cuenta la idea general; después baja al detalle del código. Al final hay preguntas frecuentes del docente y un glosario.
 
@@ -263,7 +263,7 @@ Todos los datos son **ficticios**. No son datos reales de Virú S.A.
 - Los usuarios demo **solo** se crean si existe la variable de entorno `VIRUTRACE_DEMO_CLAVE`. La clave no está escrita en ningún archivo; en Oracle solo se guarda su versión cifrada. Después cada clave se cambia desde «Usuarios y roles».
 - Correos de los usuarios demo: `<usuario>@virutrace.test` (dominio inventado).
 - **Cómo responde el SENASA simulado** (se configura en `application.properties`):
-  - `L-DEMO-03` y `L-VERIF-NC`: No Conforme.
+  - `L-DEMO-03`, `L-VERIF-NC` y `L-2026-0106`: No Conforme.
   - `L-DEMO-04`: Sin Respuesta. `L-DEMO-05`: Error de Conexión. `L-DEMO-06`: Error de Autenticación.
   - Todos los demás: Conforme.
 - **Vigencia en el despacho:** las listas de «expirado», «revocado» y «error de conexión» están vacías. Para probar esos casos se agrega el código del lote a la lista y se reinicia. Un certificado con fecha vencida también se informa como Expirado.
@@ -274,6 +274,33 @@ Todos los datos son **ficticios**. No son datos reales de Virú S.A.
   - Usuario `prueba.bloqueo`, desactivado.
   - Manifiestos: `MC-2026-00001` (lote `L-DEMO-01`, precinto `ADU-1`) y `MC-2026-00002` (lote `L-VERIF-01`, contenedor `CONT0000001`, precinto `PRE-VERIF-001`). Los dos lotes están «Despachado».
   - Los registros de bitácora de todo eso. No se pueden borrar, y eso es lo correcto.
+
+### 8.1 Datos de ejemplo (cargados el 04/12/2026)
+
+Para que el sistema se vea con información parecida a la real, la clase `config/CargaDatosEjemplo` cargó **unos 75 registros**. No son INSERT escritos a mano: la clase llama a **los mismos servicios que usan las pantallas**. Por eso cada dato cumple RN01 a RN06, el stock cuadra, cada caja tiene su código y QR, y todo quedó en la bitácora a nombre de la persona que lo «hizo».
+
+| Qué | Cantidad | Detalle |
+|---|---|---|
+| Productos | 4 | Espárrago verde, Arándano, Palta Hass, Alcachofa |
+| Protocolos de frío («Referencial») | 4 | Espárrago y alcachofa de 0 a 2 °C y 95 a 100 %; arándano de −0,5 a 0,5 °C y 90 a 95 %; palta de 5 a 7 °C y 85 a 90 % |
+| Lotes | 12 | `L-2026-0101` a `L-2026-0112`, cosechados en noviembre de 2026 |
+| Usuarios | 6 | Supervisores `jramos` y `lparedes`; técnicos `cmendoza` y `rvillanueva`; jefes de despacho `msaldana` y `atorres` |
+| Órdenes de packing | 11 | 6 completadas, 2 en proceso y 3 pendientes (una de ellas bloqueada) |
+| Cajas y pallets | 24 | Cada una con su código `CJ-…` y su QR |
+| Certificados de trazabilidad | 5 | Lotes 0101, 0102, 0103, 0105 y 0109 |
+| Lote inmovilizado | 1 | `L-2026-0106` (SENASA simulado responde No Conforme); su orden pendiente quedó bloqueada |
+| Manifiestos de carga | 2 | Contenedor `VTCU4810021` (lotes 0101 y 0102, espárrago) y `VTCU4810038` (lote 0105, arándano) |
+
+Lotes que quedan listos para probar en pantalla:
+- **Para despachar:** `L-2026-0103` (espárrago) y `L-2026-0109` (palta) ya están certificados.
+- **Para certificar:** `L-2026-0104` y `L-2026-0110` tienen órdenes en proceso; al completarlas, se pueden certificar.
+- **Para packing:** `L-2026-0107`, `L-2026-0108`, `L-2026-0111` y `L-2026-0112` tienen stock libre.
+
+**Claves de los usuarios nuevos:** cada uno recibió una clave **aleatoria distinta que nadie conoce** (no se imprime ni se guarda; Oracle solo tiene su hash). Para entrar con uno, `admin.demo` le asigna una clave en «Usuarios y roles» → Editar → «Restablecer contraseña». Los usuarios que ya existían (`admin.demo` y los demás) no se tocaron.
+
+**Cómo se vuelve a usar:** la carga está apagada (`virutrace.datos-ejemplo.cargar=false`). Se activa arrancando una vez con `--virutrace.datos-ejemplo.cargar=true`. Si el lote `L-2026-0101` ya existe, no hace nada, así que nunca duplica datos.
+
+**Supuesto:** el informe no nombra productos. Los cultivos y variedades (UC-157, Atlas, Biloxi, Ventura, Hass, Imperial Star) son comunes en la agroexportación, pero **no son el catálogo oficial de Virú S.A.** Los fundos, productores, personas, contenedores y precintos son inventados. Los rangos de frío son valores generales de conservación, marcados «Referencial».
 
 ---
 
@@ -304,6 +331,7 @@ Cuando el informe no decía algo, tomamos una decisión y la marcamos. Hay tres 
 - Un lote despachado no acepta órdenes ni cajas nuevas.
 - Si se pide recuperar la contraseña de una cuenta desactivada, se muestra el mismo mensaje que con un correo no registrado: una cuenta desactivada no puede recuperar el acceso.
 - Si se pide un enlace nuevo, el anterior deja de servir.
+- Los datos de ejemplo (sección 8.1) se cargan con los servicios del sistema, no con INSERT directos, para que cumplan todas las reglas. Sus usuarios reciben claves aleatorias que nadie conoce.
 
 **RN-04 (decidido el 02/12/2026):** el grupo decidió dejarlo como está. Un manifiesto por cada registro de contenedor; el mismo código de contenedor sí puede aparecer en otro despacho, porque un contenedor físico se reutiliza en otro viaje.
 
@@ -347,10 +375,12 @@ Cuando el informe no decía algo, tomamos una decisión y la marcamos. Hay tres 
 | Bloqueo de cuenta | cualquiera | Tres contraseñas incorrectas seguidas; el Administrador desbloquea |
 
 > Nota: `L-DEMO-01` ya fue despachado en las pruebas, por eso no acepta órdenes nuevas. Usar otro lote.
+>
+> Con los datos de ejemplo (sección 8.1) se puede probar con más información: por ejemplo, asignar una clave a `jramos` y ver sus órdenes, o despachar `L-2026-0103` con `despacho.demo`.
 
 ### Pruebas automáticas
 
-Ejecutar `mvnw.cmd test` en la carpeta del proyecto (necesita las variables de entorno de Oracle). Son **37 pruebas** en `src/test/java`. Cada prueba trabaja dentro de una transacción que **se deshace al terminar**, así que no deja datos en Oracle.
+Ejecutar `mvnw.cmd test` en la carpeta del proyecto (necesita las variables de entorno de Oracle). Son **38 pruebas** en `src/test/java`. Cada prueba trabaja dentro de una transacción que **se deshace al terminar**, así que no deja datos en Oracle.
 
 | Clase de prueba | Qué comprueba |
 |---|---|
@@ -359,6 +389,7 @@ Ejecutar `mvnw.cmd test` en la carpeta del proyecto (necesita las variables de e
 | `CertificacionServiceTest` | Certificado, inmovilización y respuestas de SENASA. |
 | `DespachoServiceTest` | Despacho completo, certificado expirado, sin respuesta, selección vacía, frío y precinto fuera de rango. |
 | `RecuperacionServiceTest` | Correo no registrado, enlace de un solo uso, enlace nuevo que anula el anterior y vencimiento a los 30 minutos. |
+| `CargaDatosEjemploTest` | Que la carga de datos de ejemplo cree todo con los estados correctos y no duplique nada (se omite si los datos ya están en Oracle). |
 | `TrazabilidadApplicationTests` | Que la aplicación arranque. |
 
 ---
@@ -440,7 +471,7 @@ No. Es un simulador (`SenasaClientSimulado`) que responde según listas en `appl
 Con la librería ZXing, en `CodigoQrService`. El QR guarda el código único de la caja; ese código es el que se escribe en la consulta de trazabilidad.
 
 **¿Cómo prueban que todo funciona?**
-Con 37 pruebas automáticas (JUnit con `@SpringBootTest`). Cada prueba trabaja con Oracle real, pero deshace sus cambios al terminar. SENASA, la bitácora y el correo se reemplazan por «dobles» (`@MockitoBean`) para controlar sus respuestas.
+Con 38 pruebas automáticas (JUnit con `@SpringBootTest`). Cada prueba trabaja con Oracle real, pero deshace sus cambios al terminar. SENASA, la bitácora y el correo se reemplazan por «dobles» (`@MockitoBean`) para controlar sus respuestas.
 
 ---
 
@@ -471,10 +502,10 @@ Con 37 pruebas automáticas (JUnit con `@SpringBootTest`). Cada prueba trabaja c
 ## 15. Dónde está cada cosa
 
 - **Configuración:** `pom.xml` (librerías) y `src/main/resources/application.properties` (conexión, simulador de SENASA, seguridad).
-- **Java** (`src/main/java/com/viru/trazabilidad`): 9 controladores, 14 servicios, 12 repositorios, 12 entidades, 6 enumeraciones, 7 DTO, 5 clases de `senasa`, 8 de `config` y 2 de `exception`. Todas comentadas en español.
+- **Java** (`src/main/java/com/viru/trazabilidad`): 9 controladores, 14 servicios, 12 repositorios, 12 entidades, 6 enumeraciones, 7 DTO, 5 clases de `senasa`, 9 de `config` y 2 de `exception`. Todas comentadas en español.
 - **Pantallas** (`src/main/resources/templates`): `layout.html` (el marco común), `login.html`, `recuperar.html`, `nueva-contrasena.html`, `error.html`, `acceso-denegado.html`, `fragments/comunes.html` y las carpetas `panel` (4), `packing` (7), `calidad` (4), `certificados` (2), `despacho` (4), `admin` (9).
 - **Estilos:** `src/main/resources/static/css/virutrace.css`.
-- **Pruebas** (`src/test/java`): `SeguridadTest`, `PackingServiceTest`, `CertificacionServiceTest`, `DespachoServiceTest`, `RecuperacionServiceTest`, `TrazabilidadApplicationTests` y `DatosDePrueba` (ayuda a crear datos para las pruebas).
+- **Pruebas** (`src/test/java`): `SeguridadTest`, `PackingServiceTest`, `CertificacionServiceTest`, `DespachoServiceTest`, `RecuperacionServiceTest`, `CargaDatosEjemploTest`, `TrazabilidadApplicationTests` y `DatosDePrueba` (ayuda a crear datos para las pruebas).
 - **Relación con los diagramas:** `CORRESPONDENCIA_COLABORACION.md` explica qué método del código corresponde a cada mensaje de los diagramas.
 
 ---
