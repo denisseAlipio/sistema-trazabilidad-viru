@@ -323,9 +323,14 @@ public class DespachoService {
         return contenedor;
     }
 
-    /** Identificador correlativo unico: MC-<anio>-<numero de 5 cifras>. */
+    /**
+     * Identificador correlativo unico: MC-<anio>-<numero de 5 cifras>.
+     * Es el numero mas alto del anio + 1 (ver Correlativo).
+     * @return el siguiente codigo de manifiesto libre
+     */
     private String siguienteCodigo() {
-        long numero = manifiestoRepository.count() + 1;
-        return String.format("MC-%d-%05d", LocalDate.now().getYear(), numero);
+        String prefijo = "MC-" + LocalDate.now().getYear() + "-";
+        String masAlto = manifiestoRepository.buscarCodigoMasAlto(Correlativo.patron(prefijo), prefijo.length() + 5);
+        return Correlativo.siguiente(prefijo, masAlto, 5);
     }
 }

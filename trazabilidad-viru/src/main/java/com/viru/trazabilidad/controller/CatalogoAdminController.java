@@ -207,12 +207,12 @@ public class CatalogoAdminController {
     @GetMapping("/lotes/nuevo")
     public String nuevoLote(Model model) {
         model.addAttribute("productos", productoService.listar());
+        model.addAttribute("codigoSiguiente", loteService.siguienteCodigoDeLote());
         return "admin/lote-form";
     }
 
     /**
-     * POST /admin/lotes: registra un lote de cosecha.
-     * @param codigoLote codigo unico del lote
+     * POST /admin/lotes: registra un lote de cosecha. El codigo lo asigna el sistema (L-anio-numero).
      * @param idProducto producto del lote
      * @param codigoProductor codigo del productor
      * @param fundo fundo de origen
@@ -226,8 +226,7 @@ public class CatalogoAdminController {
      * @return redireccion a la lista, o el formulario con el error
      */
     @PostMapping("/lotes")
-    public String registrarLote(@RequestParam(required = false) String codigoLote,
-                                @RequestParam(required = false) Long idProducto,
+    public String registrarLote(@RequestParam(required = false) Long idProducto,
                                 @RequestParam(required = false) String codigoProductor,
                                 @RequestParam(required = false) String fundo,
                                 @RequestParam(required = false) String parcela,
@@ -238,13 +237,14 @@ public class CatalogoAdminController {
                                 @RequestParam(required = false) BigDecimal pesoInicialKg,
                                 Model model, RedirectAttributes mensajes) {
         try {
-            LoteCosecha lote = loteService.registrar(codigoLote, idProducto, codigoProductor, fundo, parcela,
+            LoteCosecha lote = loteService.registrar(null, idProducto, codigoProductor, fundo, parcela,
                     variedad, calibre, fechaCosecha, pesoInicialKg);
             mensajes.addFlashAttribute("exito", "Lote " + lote.getCodigoLote() + " registrado en el catálogo.");
             return "redirect:/admin/lotes";
         } catch (ReglaNegocioException error) {
             model.addAttribute("error", error.getMessage());
             model.addAttribute("productos", productoService.listar());
+            model.addAttribute("codigoSiguiente", loteService.siguienteCodigoDeLote());
             return "admin/lote-form";
         }
     }

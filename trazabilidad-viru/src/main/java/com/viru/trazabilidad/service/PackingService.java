@@ -486,10 +486,15 @@ public class PackingService {
         return resumenes;
     }
 
-    /** Codigo correlativo de orden: OP-<anio>-<numero de 5 cifras>. */
+    /**
+     * Codigo correlativo de orden: OP-<anio>-<numero de 5 cifras>.
+     * Es el numero mas alto del anio + 1 (ver Correlativo).
+     * @return el siguiente codigo de orden libre
+     */
     private String siguienteCodigoDeOrden() {
-        long numero = ordenRepository.count() + 1;
-        return String.format("OP-%d-%05d", LocalDate.now().getYear(), numero);
+        String prefijo = "OP-" + LocalDate.now().getYear() + "-";
+        String masAlto = ordenRepository.buscarCodigoMasAlto(Correlativo.patron(prefijo), prefijo.length() + 5);
+        return Correlativo.siguiente(prefijo, masAlto, 5);
     }
 
     /**

@@ -2,7 +2,7 @@
 
 Última actualización: 04/12/2026.
 
-> **En pocas palabras:** ViruTrace es una página web que sigue el camino de cada caja de fruta de Virú S.A., desde el campo hasta el contenedor que viaja en el barco. Ya está terminada la versión 2: todas las pantallas funcionan, los datos se guardan en Oracle, las **38 pruebas automáticas pasan** y cada flujo se probó a mano en el navegador.
+> **En pocas palabras:** ViruTrace es una página web que sigue el camino de cada caja de fruta de Virú S.A., desde el campo hasta el contenedor que viaja en el barco. Ya está terminada la versión 2: todas las pantallas funcionan, los datos se guardan en Oracle, las **41 pruebas automáticas pasan** y cada flujo se probó a mano en el navegador.
 
 Este documento sirve para **entender el sistema y explicarlo al docente**. Primero cuenta la idea general; después baja al detalle del código. Al final hay preguntas frecuentes del docente y un glosario.
 
@@ -32,7 +32,7 @@ Cada rol solo ve sus propias pantallas. Si alguien escribe a mano la dirección 
 Así avanza la fruta dentro del sistema. Cada paso es un caso de uso (CU) del informe:
 
 ```
- 1. LOTE DE COSECHA        La fruta llega del campo (ej. L-DEMO-01, 1200 kg).
+ 1. LOTE DE COSECHA        La fruta llega del campo (ej. L-2026-0101, 2450 kg).
         │
  2. ORDEN DE PACKING       El Supervisor pide empacar parte del lote (CU-05).
         │
@@ -144,7 +144,7 @@ Otras carpetas de apoyo:
 | Tabla | Qué guarda |
 |---|---|
 | `USUARIO` | Las personas que entran al sistema, su rol y su contraseña cifrada. |
-| `PRODUCTO` | Los tipos de fruta (por ejemplo, «Producto Demo A»). |
+| `PRODUCTO` | Los tipos de fruta (por ejemplo, «Espárrago verde»). |
 | `LOTE_COSECHA` | Cada lote que llega del campo: fundo, parcela, variedad, peso y estado. |
 | `ORDEN_PACKING` | El pedido de empacar parte de un lote. |
 | `CAJA` | Cada caja empacada, con su código único (el del QR). |
@@ -234,7 +234,7 @@ Permisos por dirección (los revisa el servidor, no solo la pantalla): `/packing
 - Consulta de trazabilidad por código de caja (CU-08).
 - Certificación con SENASA simulado: emitir certificado y amparar cajas (CU-09, CU-10); inmovilizar el lote y bloquear sus órdenes (CU-11).
 - Bitácora: registra las operaciones, se consulta con filtros y está protegida (RF-15).
-- Despacho Reefer (CU-12, CU-13): elegir lotes certificados del mismo producto, revisar la vigencia con SENASA, validar el frío contra el protocolo, generar el manifiesto bloqueado y marcar los lotes como «Despachado». Probado el 02/12/2026 con `L-VERIF-01` (manifiesto `MC-2026-00002`).
+- Despacho Reefer (CU-12, CU-13): elegir lotes certificados del mismo producto, revisar la vigencia con SENASA, validar el frío contra el protocolo, generar el manifiesto bloqueado y marcar los lotes como «Despachado». Probado en el navegador el 02/12/2026 y con los datos de ejemplo (manifiestos `MC-2026-00003` y `00004`).
 - Un lote despachado ya no acepta órdenes ni cajas.
 - Protocolo de frío por producto, editable por el Administrador, con la marca «Referencial».
 - Recuperar contraseña (CU-02): enlace de un solo uso que vence en 30 minutos. El correo es **simulado**: aparece en la consola del servidor.
@@ -257,23 +257,17 @@ Permisos por dirección (los revisa el servidor, no solo la pantalla): `/packing
 
 ## 8. Datos de prueba
 
-Todos los datos son **ficticios**. No son datos reales de Virú S.A.
+Todos los datos son **ficticios**. No son datos reales de Virú S.A. En Oracle solo quedan los **datos de ejemplo** de la sección 8.1 y los usuarios.
 
-- **Al arrancar** (`config/CargaDatosIniciales`), si las tablas están vacías, se crean: 2 productos, 7 lotes (`L-DEMO-01` a `L-DEMO-07`) y 4 usuarios: `admin.demo`, `supervisor.demo`, `calidad.demo`, `despacho.demo`.
-- Los usuarios demo **solo** se crean si existe la variable de entorno `VIRUTRACE_DEMO_CLAVE`. La clave no está escrita en ningún archivo; en Oracle solo se guarda su versión cifrada. Después cada clave se cambia desde «Usuarios y roles».
-- Correos de los usuarios demo: `<usuario>@virutrace.test` (dominio inventado).
+- **Usuarios demo:** `admin.demo`, `supervisor.demo`, `calidad.demo` y `despacho.demo`. En una instalación nueva los crea `config/CargaDatosIniciales`, **solo** si existe la variable de entorno `VIRUTRACE_DEMO_CLAVE`. La clave no está escrita en ningún archivo; en Oracle solo se guarda su versión cifrada. Después cada clave se cambia desde «Usuarios y roles».
+- `prueba.bloqueo` es un usuario que se usó para probar el bloqueo de cuenta. Está desactivado y no se puede borrar porque tiene registros en la bitácora.
+- Correos de los usuarios: `<usuario>@virutrace.test` (dominio inventado).
 - **Cómo responde el SENASA simulado** (se configura en `application.properties`):
-  - `L-DEMO-03`, `L-VERIF-NC` y `L-2026-0106`: No Conforme.
-  - `L-DEMO-04`: Sin Respuesta. `L-DEMO-05`: Error de Conexión. `L-DEMO-06`: Error de Autenticación.
+  - `L-2026-0106`: No Conforme (por eso está inmovilizado).
+  - Las listas «Sin Respuesta», «Error de Conexión» y «Error de Autenticación» están vacías. Para probar uno de esos casos, se agrega el código de un lote sin certificar (por ejemplo `L-2026-0108`) a la lista y se reinicia.
   - Todos los demás: Conforme.
-- **Vigencia en el despacho:** las listas de «expirado», «revocado» y «error de conexión» están vacías. Para probar esos casos se agrega el código del lote a la lista y se reinicia. Un certificado con fecha vencida también se informa como Expirado.
-- **Protocolos de frío (referenciales):** «Producto Demo A» de 0 a 2 °C y de 85 a 95 % de humedad; «Producto Demo B» de 4 a 8 °C y de 85 a 90 %.
-- **Datos que quedaron en Oracle por las pruebas en el navegador** (los lotes `L-DEMO-02` a `L-DEMO-07` no se tocaron):
-  - Lote `L-VERIF-01`: orden `OP-2026-00001` completada (2 unidades, 200 kg) y certificado `CT-2026-00001`.
-  - Lote `L-VERIF-NC`: orden `OP-2026-00002` completada (1 caja, 40 kg), orden `OP-2026-00003` bloqueada y el lote inmovilizado.
-  - Usuario `prueba.bloqueo`, desactivado.
-  - Manifiestos: `MC-2026-00001` (lote `L-DEMO-01`, precinto `ADU-1`) y `MC-2026-00002` (lote `L-VERIF-01`, contenedor `CONT0000001`, precinto `PRE-VERIF-001`). Los dos lotes están «Despachado».
-  - Los registros de bitácora de todo eso. No se pueden borrar, y eso es lo correcto.
+- **Vigencia en el despacho:** las listas de «expirado», «revocado» y «error de conexión» están vacías. Para probar esos casos se agrega el código del lote (por ejemplo `L-2026-0103`) a la lista y se reinicia. Un certificado con fecha vencida también se informa como Expirado.
+- **Limpieza del 04/12/2026:** se borraron los datos de las primeras pruebas: productos «Producto Demo A/B», «Arándanos» y «Palta», lotes `L-DEMO-01` a `L-DEMO-08`, `L-VERIF-01` y `L-VERIF-NC`, con sus órdenes, cajas, certificados y los manifiestos `MC-2026-00001` y `00002` (39 filas). Hay un respaldo en CSV en la carpeta `respaldos/`, que no se sube a GitHub. La **bitácora no se tocó**: sigue mostrando esas operaciones, porque es el historial de auditoría (RN06).
 
 ### 8.1 Datos de ejemplo (cargados el 04/12/2026)
 
@@ -298,7 +292,9 @@ Lotes que quedan listos para probar en pantalla:
 
 **Claves de los usuarios nuevos:** cada uno recibió una clave **aleatoria distinta que nadie conoce** (no se imprime ni se guarda; Oracle solo tiene su hash). Para entrar con uno, `admin.demo` le asigna una clave en «Usuarios y roles» → Editar → «Restablecer contraseña». Los usuarios que ya existían (`admin.demo` y los demás) no se tocaron.
 
-**Cómo se vuelve a usar:** la carga está apagada (`virutrace.datos-ejemplo.cargar=false`). Se activa arrancando una vez con `--virutrace.datos-ejemplo.cargar=true`. Si el lote `L-2026-0101` ya existe, no hace nada, así que nunca duplica datos.
+**Cómo se vuelve a usar:** la carga está apagada (`virutrace.datos-ejemplo.cargar=false`). Se activa arrancando una vez con `--virutrace.datos-ejemplo.cargar=true`. Si el lote `L-2026-0101` ya existe, no hace nada, así que nunca duplica datos. En una base de datos nueva, primero se crean los usuarios demo y después se activa esta carga.
+
+**Códigos automáticos:** el sistema asigna solo los códigos de lote (`L-2026-0113`, `L-2026-0114`…), orden (`OP-`), caja (`CJ-`), certificado (`CT-`) y manifiesto (`MC-`). En «Nuevo lote» el código aparece de referencia y no se escribe. Siguen siendo manuales los códigos que vienen del mundo real: el del productor, el número del contenedor y el precinto de aduanas.
 
 **Supuesto:** el informe no nombra productos. Los cultivos y variedades (UC-157, Atlas, Biloxi, Ventura, Hass, Imperial Star) son comunes en la agroexportación, pero **no son el catálogo oficial de Virú S.A.** Los fundos, productores, personas, contenedores y precintos son inventados. Los rangos de frío son valores generales de conservación, marcados «Referencial».
 
@@ -322,7 +318,7 @@ Cuando el informe no decía algo, tomamos una decisión y la marcamos. Hay tres 
 **Supuestos (decididos por el grupo):**
 - Los productos y lotes los mantiene el Administrador (el informe no tiene un caso de uso para eso).
 - Un lote solo se puede editar mientras no tenga órdenes.
-- Los códigos `OP-` y `CT-` se calculan como «cantidad de registros + 1». En un sistema real se usaría una secuencia de Oracle.
+- Los códigos `L-`, `OP-`, `CT-` y `MC-` los asigna el sistema como «el número más alto del año + 1» (clase `service/Correlativo`). Así no se repiten aunque se borren registros; pueden quedar huecos (por ejemplo, no existe `MC-2026-00001`). En un sistema real se usaría una secuencia de Oracle.
 - Cada registro de bitácora se guarda aparte, para que quede aunque la operación principal falle.
 - La consulta a SENASA se hace **fuera** de la transacción de la base de datos (para no tener Oracle esperando a un servicio externo). Lo que sí va junto, «todo o nada», es: emitir el certificado y amparar las cajas; o crear el manifiesto, bloquearlo y marcar los lotes como despachados.
 - Todos los lotes de un contenedor deben ser del mismo producto, porque los rangos de frío son por producto.
@@ -341,7 +337,7 @@ Cuando el informe no decía algo, tomamos una decisión y la marcamos. Hay tres 
 
 - **El dueño del esquema podría desactivar el disparador de la bitácora.** En un sistema real, la aplicación usaría un usuario de Oracle sin ese permiso.
 - **Dos órdenes en el mismo instante** podrían calcular el mismo código. Oracle rechazaría la segunda porque el código es `UNIQUE`; no se duplica nada.
-- **Los id internos tienen saltos** (por ejemplo, una orden con id 15). Es por las pruebas automáticas, que crean datos y los deshacen. Los códigos que ve el usuario (`OP-2026-00002`) sí son seguidos.
+- **Los id internos tienen saltos** (por ejemplo, una orden con id 15). Es por las pruebas automáticas, que crean datos y los deshacen. Los códigos que ve el usuario (`OP-2026-…`) avanzan de uno en uno; solo tienen huecos donde se borraron datos en la limpieza.
 - **Cajas registradas después de certificar el lote** quedan sin amparar, porque un lote tiene un solo certificado.
 - Al arrancar aparecen dos avisos `WARN` (`HHH100123` y `open-in-view`). Son solo informativos.
 
@@ -356,13 +352,13 @@ Cuando el informe no decía algo, tomamos una decisión y la marcamos. Hay tres 
 | Qué probar | Usuario | Pasos |
 |---|---|---|
 | Stock con filtros (RF-04) | `supervisor.demo` | Catálogo de lotes → filtrar por fundo |
-| Generar orden (CU-05) | `supervisor.demo` | Nueva Orden → elegir `L-DEMO-02` → cantidad y presentación → Generar Orden |
-| Stock insuficiente | `supervisor.demo` | Igual, con `L-DEMO-07` y más de 50 kg |
+| Generar orden (CU-05) | `supervisor.demo` | Nueva Orden → elegir `L-2026-0108` → cantidad y presentación → Generar Orden |
+| Stock insuficiente | `supervisor.demo` | Igual, con `L-2026-0112` y más de 800 kg |
 | Registrar cajas y QR (CU-03, CU-04) | `supervisor.demo` | Registro de cajas → elegir la orden → Registrar Caja → aparece la etiqueta |
 | Completar orden (CU-06, CU-07) | `supervisor.demo` | Órdenes de packing → Ver → Completar Orden → Confirmar; revisar el stock |
 | Trazabilidad (CU-08) | `calidad.demo` | Consulta de trazabilidad → escribir el código `CJ-…` de una etiqueta |
 | Emitir certificado (CU-09) | `calidad.demo` | Certificación → Revisar lote → Solicitar Validación Fitosanitaria |
-| Inmovilizar (CU-11) | `calidad.demo` | Lo mismo con `L-DEMO-03` (antes necesita una orden completada) |
+| Inmovilizar (CU-11) | `calidad.demo` | Agregar un lote a la lista «No Conforme» del simulador, reiniciar y certificarlo (antes necesita una orden completada). Ya hay uno: `L-2026-0106` |
 | Despacho Reefer (CU-12, CU-13) | `despacho.demo` | Despacho Reefer → marcar lotes del mismo producto → código del contenedor → Verificar vigencia → temperatura, humedad y precinto → Registrar parámetros → Generar Manifiesto de Carga → Imprimir |
 | Frío fuera de rango | `despacho.demo` | En «Parámetros del contenedor», poner una temperatura o humedad fuera de los rangos que se muestran |
 | Protocolo de frío | `admin.demo` | Productos y protocolo de frío → Protocolo de frío → editar rangos |
@@ -374,13 +370,13 @@ Cuando el informe no decía algo, tomamos una decisión y la marcamos. Hay tres 
 | Acceso por rol | cualquiera | Escribir a mano otra dirección, por ejemplo `/admin/usuarios` |
 | Bloqueo de cuenta | cualquiera | Tres contraseñas incorrectas seguidas; el Administrador desbloquea |
 
-> Nota: `L-DEMO-01` ya fue despachado en las pruebas, por eso no acepta órdenes nuevas. Usar otro lote.
+> Nota: los lotes despachados (`L-2026-0101`, `0102` y `0105`) y el inmovilizado (`0106`) no aceptan órdenes nuevas. Usar otro lote.
 >
 > Con los datos de ejemplo (sección 8.1) se puede probar con más información: por ejemplo, asignar una clave a `jramos` y ver sus órdenes, o despachar `L-2026-0103` con `despacho.demo`.
 
 ### Pruebas automáticas
 
-Ejecutar `mvnw.cmd test` en la carpeta del proyecto (necesita las variables de entorno de Oracle). Son **38 pruebas** en `src/test/java`. Cada prueba trabaja dentro de una transacción que **se deshace al terminar**, así que no deja datos en Oracle.
+Ejecutar `mvnw.cmd test` en la carpeta del proyecto (necesita las variables de entorno de Oracle). Son **41 pruebas** en `src/test/java`. Cada prueba trabaja dentro de una transacción que **se deshace al terminar**, así que no deja datos en Oracle.
 
 | Clase de prueba | Qué comprueba |
 |---|---|
@@ -390,6 +386,8 @@ Ejecutar `mvnw.cmd test` en la carpeta del proyecto (necesita las variables de e
 | `DespachoServiceTest` | Despacho completo, certificado expirado, sin respuesta, selección vacía, frío y precinto fuera de rango. |
 | `RecuperacionServiceTest` | Correo no registrado, enlace de un solo uso, enlace nuevo que anula el anterior y vencimiento a los 30 minutos. |
 | `CargaDatosEjemploTest` | Que la carga de datos de ejemplo cree todo con los estados correctos y no duplique nada (se omite si los datos ya están en Oracle). |
+| `CodigoLoteAutomaticoTest` | Que un lote registrado sin código reciba uno automático (`L-año-número`) y que el siguiente lote reciba el número que sigue. |
+| `service/CorrelativoTest` | Que el siguiente código sea el más alto + 1, aunque falten números porque se borraron registros (no usa Oracle). |
 | `TrazabilidadApplicationTests` | Que la aplicación arranque. |
 
 ---
@@ -413,7 +411,7 @@ Ejecutar `mvnw.cmd test` en la carpeta del proyecto (necesita las variables de e
 | IP real en la bitácora | Se toma la IP del visitante de `X-Forwarded-For`, solo si viene del propio equipo | `server.forward-headers-strategy` |
 | Sin errores técnicos | Las páginas de error no muestran detalles internos | `server.error.*`, `templates/error.html` |
 | Oracle no expuesto | El túnel solo publica el puerto 8080; el 1521 no está abierto en el firewall | revisión del 17/11/2026 |
-| Datos ficticios | Todo es de prueba; SENASA es un simulador | `CargaDatosIniciales` |
+| Datos ficticios | Todo es de prueba; SENASA es un simulador | `CargaDatosEjemplo` |
 
 Verificación del 17/11/2026 (simulando a Cloudflare): la aplicación escucha solo en `127.0.0.1`; sin sesión lleva al login por HTTPS; la cookie sale `Secure` y `HttpOnly`; se envían `X-Frame-Options: DENY` y `X-Content-Type-Options: nosniff`; la página 404 no muestra detalles; desde la Wi-Fi no hay conexión. No se probó con el túnel real ni el registro de la IP real.
 
@@ -471,7 +469,7 @@ No. Es un simulador (`SenasaClientSimulado`) que responde según listas en `appl
 Con la librería ZXing, en `CodigoQrService`. El QR guarda el código único de la caja; ese código es el que se escribe en la consulta de trazabilidad.
 
 **¿Cómo prueban que todo funciona?**
-Con 38 pruebas automáticas (JUnit con `@SpringBootTest`). Cada prueba trabaja con Oracle real, pero deshace sus cambios al terminar. SENASA, la bitácora y el correo se reemplazan por «dobles» (`@MockitoBean`) para controlar sus respuestas.
+Con 41 pruebas automáticas (JUnit con `@SpringBootTest`). Cada prueba trabaja con Oracle real, pero deshace sus cambios al terminar. SENASA, la bitácora y el correo se reemplazan por «dobles» (`@MockitoBean`) para controlar sus respuestas.
 
 ---
 
@@ -502,10 +500,10 @@ Con 38 pruebas automáticas (JUnit con `@SpringBootTest`). Cada prueba trabaja c
 ## 15. Dónde está cada cosa
 
 - **Configuración:** `pom.xml` (librerías) y `src/main/resources/application.properties` (conexión, simulador de SENASA, seguridad).
-- **Java** (`src/main/java/com/viru/trazabilidad`): 9 controladores, 14 servicios, 12 repositorios, 12 entidades, 6 enumeraciones, 7 DTO, 5 clases de `senasa`, 9 de `config` y 2 de `exception`. Todas comentadas en español.
+- **Java** (`src/main/java/com/viru/trazabilidad`): 9 controladores, 14 servicios (más la clase de apoyo `Correlativo`), 12 repositorios, 12 entidades, 6 enumeraciones, 7 DTO, 5 clases de `senasa`, 9 de `config` y 2 de `exception`. Todas comentadas en español.
 - **Pantallas** (`src/main/resources/templates`): `layout.html` (el marco común), `login.html`, `recuperar.html`, `nueva-contrasena.html`, `error.html`, `acceso-denegado.html`, `fragments/comunes.html` y las carpetas `panel` (4), `packing` (7), `calidad` (4), `certificados` (2), `despacho` (4), `admin` (9).
 - **Estilos:** `src/main/resources/static/css/virutrace.css`.
-- **Pruebas** (`src/test/java`): `SeguridadTest`, `PackingServiceTest`, `CertificacionServiceTest`, `DespachoServiceTest`, `RecuperacionServiceTest`, `CargaDatosEjemploTest`, `TrazabilidadApplicationTests` y `DatosDePrueba` (ayuda a crear datos para las pruebas).
+- **Pruebas** (`src/test/java`): `SeguridadTest`, `PackingServiceTest`, `CertificacionServiceTest`, `DespachoServiceTest`, `RecuperacionServiceTest`, `CargaDatosEjemploTest`, `CodigoLoteAutomaticoTest`, `service/CorrelativoTest`, `TrazabilidadApplicationTests` y `DatosDePrueba` (ayuda a crear datos para las pruebas).
 - **Relación con los diagramas:** `CORRESPONDENCIA_COLABORACION.md` explica qué método del código corresponde a cada mensaje de los diagramas.
 
 ---

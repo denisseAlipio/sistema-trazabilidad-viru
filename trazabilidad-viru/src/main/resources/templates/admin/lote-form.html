@@ -12,11 +12,12 @@
         <div class="cuerpo">
             <form method="post" th:action="${lote != null} ? @{/admin/lotes/{id}(id=${lote.id})} : @{/admin/lotes}">
                 <div class="row g-3">
-                    <!-- El codigo y el peso solo se piden al registrar: despues no se editan a mano -->
+                    <!-- El codigo lo asigna el sistema al guardar (L-anio-numero). El peso solo se pide al registrar. -->
                     <div class="col-12 col-md-4" th:if="${lote == null}">
                         <label class="form-label" for="codigoLote">Código del lote</label>
-                        <input class="form-control vt-codigo" type="text" id="codigoLote" name="codigoLote" maxlength="20"
-                               required autofocus autocomplete="off" th:value="${param.codigoLote}">
+                        <input class="form-control vt-codigo" type="text" id="codigoLote" readonly tabindex="-1"
+                               th:value="${codigoSiguiente}">
+                        <div class="form-text">Se asigna automáticamente al guardar.</div>
                     </div>
                     <div class="col-12 col-md-4">
                         <label class="form-label" for="idProducto">Producto</label>

@@ -48,4 +48,8 @@ public interface LoteCosechaRepository extends JpaRepository<LoteCosecha, Long> 
     @Query("select c.lote from CertificadoTrazabilidad c "
             + "where c.lote.estado = :estado order by c.fechaEmision desc")
     List<LoteCosecha> buscarCertificados(@Param("estado") EstadoLote estado);
+
+    /** Codigo de lote mas alto con ese prefijo y largo; sirve para calcular el siguiente correlativo. */
+    @Query("select max(x.codigoLote) from LoteCosecha x where x.codigoLote like :patron and length(x.codigoLote) = :largo")
+    String buscarCodigoMasAlto(@Param("patron") String patron, @Param("largo") int largo);
 }

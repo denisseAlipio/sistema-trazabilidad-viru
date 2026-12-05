@@ -42,4 +42,8 @@ public interface OrdenPackingRepository extends JpaRepository<OrdenPacking, Long
      */
     @Query("select sum(o.cantidadKg) from OrdenPacking o where o.lote = :lote and o.estado in :estados")
     BigDecimal sumarCantidadPorLote(@Param("lote") LoteCosecha lote, @Param("estados") List<EstadoOrden> estados);
+
+    /** Codigo de orden mas alto con ese prefijo y largo; sirve para calcular el siguiente correlativo. */
+    @Query("select max(x.codigoOrden) from OrdenPacking x where x.codigoOrden like :patron and length(x.codigoOrden) = :largo")
+    String buscarCodigoMasAlto(@Param("patron") String patron, @Param("largo") int largo);
 }

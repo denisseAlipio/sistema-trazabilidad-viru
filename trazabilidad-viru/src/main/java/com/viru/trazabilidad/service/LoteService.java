@@ -165,7 +165,8 @@ public class LoteService {
 
     /**
      * Registra un lote nuevo (supuesto: lo hace el Administrador).
-     * @param codigoLote codigo unico del lote
+     * Si no se indica codigo, el sistema lo asigna solo: L-<anio>-<numero de 4 cifras>.
+     * @param codigoLote codigo unico del lote, o vacio/null para asignarlo automaticamente
      * @param idProducto producto del lote
      * @param codigoProductor codigo del productor
      * @param fundo fundo de origen
@@ -181,6 +182,9 @@ public class LoteService {
                                  String parcela, String variedad, String calibre, LocalDate fechaCosecha,
                                  BigDecimal pesoInicialKg) {
         codigoLote = (codigoLote == null) ? "" : codigoLote.trim().toUpperCase();
+        if (codigoLote.isEmpty()) {
+            codigoLote = siguienteCodigoDeLote();     // codigo automatico
+        }
         if (!codigoLote.matches("[A-Z0-9-]{3,20}")) {
             throw new ReglaNegocioException("El código del lote debe tener entre 3 y 20 caracteres "
                     + "(letras, números y guion).");
@@ -293,6 +297,18 @@ public class LoteService {
             throw new ReglaNegocioException(nombreCampo + " no puede superar los " + maximo + " caracteres.");
         }
         return valor;
+    }
+
+    /**
+     * Codigo que recibira el proximo lote: L-<anio>-<numero de 4 cifras>.
+     * Es el numero mas alto del anio + 1 (ver Correlativo). Tambien se muestra
+     * en el formulario "Nuevo lote" como referencia.
+     * @return el siguiente codigo de lote libre
+     */
+    public String siguienteCodigoDeLote() {
+        String prefijo = "L-" + LocalDate.now().getYear() + "-";
+        String masAlto = loteRepository.buscarCodigoMasAlto(Correlativo.patron(prefijo), prefijo.length() + 4);
+        return Correlativo.siguiente(prefijo, masAlto, 4);
     }
 
     /**
