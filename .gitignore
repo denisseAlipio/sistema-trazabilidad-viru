@@ -8,6 +8,9 @@ target/
 *.env
 application-local.properties
 
+# Respaldos de datos borrados de Oracle (solo en este equipo)
+respaldos/
+
 # Archivos temporales de Windows y de Office
 Thumbs.db
 desktop.ini

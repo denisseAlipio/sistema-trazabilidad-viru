@@ -6,6 +6,8 @@ import com.viru.trazabilidad.model.Usuario;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /** REPOSITORIO de CertificadoTrazabilidad. */
 public interface CertificadoTrazabilidadRepository extends JpaRepository<CertificadoTrazabilidad, Long> {
@@ -21,4 +23,8 @@ public interface CertificadoTrazabilidadRepository extends JpaRepository<Certifi
 
     /** Cuantos certificados emitio un tecnico. */
     long countByTecnico(Usuario tecnico);
+
+    /** Codigo de certificado mas alto con ese prefijo y largo; sirve para calcular el siguiente correlativo. */
+    @Query("select max(x.codigoCertificado) from CertificadoTrazabilidad x where x.codigoCertificado like :patron and length(x.codigoCertificado) = :largo")
+    String buscarCodigoMasAlto(@Param("patron") String patron, @Param("largo") int largo);
 }

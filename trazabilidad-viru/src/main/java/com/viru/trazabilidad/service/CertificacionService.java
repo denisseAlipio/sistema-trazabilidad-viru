@@ -413,9 +413,14 @@ public class CertificacionService {
         return new ResumenLoteEmpacado(lote, cajas.size(), pesoTotal);
     }
 
-    /** Identificador unico del certificado: CT-<anio>-<numero de 5 cifras>. */
+    /**
+     * Identificador unico del certificado: CT-<anio>-<numero de 5 cifras>.
+     * Es el numero mas alto del anio + 1 (ver Correlativo).
+     * @return el siguiente codigo de certificado libre
+     */
     private String siguienteCodigoDeCertificado() {
-        long numero = certificadoRepository.count() + 1;
-        return String.format("CT-%d-%05d", LocalDate.now().getYear(), numero);
+        String prefijo = "CT-" + LocalDate.now().getYear() + "-";
+        String masAlto = certificadoRepository.buscarCodigoMasAlto(Correlativo.patron(prefijo), prefijo.length() + 5);
+        return Correlativo.siguiente(prefijo, masAlto, 5);
     }
 }
