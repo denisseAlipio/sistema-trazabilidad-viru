@@ -153,6 +153,19 @@ public class BitacoraService {
             detalle = detalle.substring(0, 1000);
         }
         Bitacora registro = new Bitacora(usuario, ipDeOrigen(), accion, entidad, idEntidad, detalle, resultado);
+        // Aqui termina el paso "insertar(evento)" de todos los diagramas que escriben en la bitacora:
+        // [SECUENCIA CU-01 · 1.6] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-02 · 4.6] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-03 · 4.7] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-04 · 2.11] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-05 · 3.6] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-06 · 4.6] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-07 · 2.10] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-09 · 3.9] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-10 · 2.11] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-11 · 2.8] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-12 · 2.13] insertar(evento) → INSERT en BITACORA
+        // [SECUENCIA CU-13 · 3.9] insertar(evento) → INSERT en BITACORA
         bitacoraRepository.save(registro);
     }
 

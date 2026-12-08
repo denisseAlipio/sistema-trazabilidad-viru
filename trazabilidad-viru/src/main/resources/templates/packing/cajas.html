@@ -15,6 +15,7 @@
     <div th:unless="${#lists.isEmpty(ordenes)}">
         <p class="vt-suave">Seleccione la orden de packing en la que va a registrar la caja o pallet.</p>
         <div class="row g-3">
+            <!-- [SECUENCIA CU-03 · 1.4] mostrar(ordenes) → una tarjeta por cada orden activa -->
             <div class="col-12 col-md-6 col-xl-4" th:each="r : ${ordenes}">
                 <div class="vt-tarjeta h-100">
                     <div class="cabecera">
@@ -29,6 +30,7 @@
                             <div class="col-6 vt-dato"><dt>Cajas registradas</dt><dd th:text="${r.numeroCajas}">0</dd></div>
                         </dl>
                         <div class="vt-avance mb-3"><div th:style="'width:' + ${r.porcentajeAvance} + '%'"></div></div>
+                        <!-- [SECUENCIA CU-03 · 2.0] seleccionarOrden(id) → botón «Registrar caja en esta orden» -->
                         <a class="btn btn-primary w-100" th:href="@{/packing/ordenes/{id}/cajas/nueva(id=${r.orden.id})}">
                             <i class="bi bi-qr-code"></i>Registrar caja en esta orden
                         </a>

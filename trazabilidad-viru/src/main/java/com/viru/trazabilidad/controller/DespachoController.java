@@ -65,7 +65,9 @@ public class DespachoController {
      */
     @GetMapping("/reefer")
     public String nuevoManifiesto(Model model) {
-        model.addAttribute("certificados", despachoService.listarLotes());      // 1.2 listarLotes
+        // [SECUENCIA CU-12 · 1.1] abrir() → abre la pantalla Despacho Reefer
+        // [SECUENCIA CU-13 · 1.1] abrir() → abre la pantalla Despacho Reefer
+        model.addAttribute("certificados", despachoService.listarLotes());
         return "despacho/reefer";
     }
 
@@ -84,8 +86,11 @@ public class DespachoController {
         try {
             List<LoteCosecha> seleccion = despachoService.validarSeleccion(lotes);
             String contenedor = protocoloFrioService.normalizarContenedor(numeroContenedor);
-            despachoService.verificarVigencia(seleccion);                          // pasos 4 y 5
-            prepararFormulario(model, seleccion, contenedor);                       // CU-13, pasos 1 y 2
+            // Se verifica la vigencia aqui tambien, para avisar antes de pedir los parametros
+            // (el paso del diagrama, CU-12 2.2, esta en DespachoService.generarManifiesto).
+            despachoService.verificarVigencia(seleccion);
+            // [SECUENCIA CU-13 · 2.1] abrir(producto) → abre la pantalla de parametros con los rangos del producto
+            prepararFormulario(model, seleccion, contenedor);
             return "despacho/parametros";
 
         } catch (ReglaNegocioException error) {
@@ -119,7 +124,8 @@ public class DespachoController {
             ContenedorReefer contenedor = protocoloFrioService.registrarParametros(
                     seleccion.get(0).getProducto(), numeroContenedor, temperatura, humedad, precinto);
             prepararFormulario(model, seleccion, contenedor.getNumeroContenedor());
-            model.addAttribute("contenedor", contenedor);                          // 3.10 habilitarManifiesto
+            // [SECUENCIA CU-13 · 3.10] habilitarManifiesto() → aparece el boton "Generar Manifiesto de Carga"
+            model.addAttribute("contenedor", contenedor);
             model.addAttribute("exito", "Parámetros del contenedor registrados. Ya puede generar el Manifiesto de Carga.");
 
         } catch (ReglaNegocioException error) {
@@ -154,6 +160,7 @@ public class DespachoController {
                     usuarioService.buscarPorUsername(principal.getName()));
             mensajes.addFlashAttribute("exito", "Manifiesto de Carga " + manifiesto.getCodigoManifiesto()
                     + " generado y bloqueado. Los lotes quedaron despachados.");
+            // [SECUENCIA CU-12 · 2.14] mostrar(manifiesto) → abre el manifiesto generado
             return "redirect:/despacho/manifiestos/" + manifiesto.getId();
 
         } catch (ReglaNegocioException error) {

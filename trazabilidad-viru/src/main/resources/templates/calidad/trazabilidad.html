@@ -11,6 +11,7 @@
             <div class="d-flex flex-wrap gap-2">
                 <input class="form-control vt-codigo flex-fill" style="max-width: 360px" type="text" id="codigo" name="codigo"
                        maxlength="20" required autofocus autocomplete="off" th:value="${param.codigo}">
+                <!-- [SECUENCIA CU-08 · 2.0] ingresarCodigo(codigo) → escribir el código y pulsar «Consultar» -->
                 <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i>Consultar</button>
             </div>
             <div class="form-text">
@@ -20,6 +21,9 @@
     </form>
 
     <!-- Paso 5: ficha de trazabilidad completa -->
+    <!-- [SECUENCIA CU-08 · 2.9] mostrar(ficha) → la ficha se arma siguiendo caja → orden → lote -->
+    <!-- [SECUENCIA CU-08 · 2.6] getOrden() → caja.orden -->
+    <!-- [SECUENCIA CU-08 · 2.7] getLote() → caja.orden.lote -->
     <div th:if="${caja != null}" th:with="orden=${caja.orden}, lote=${caja.orden.lote}">
 
         <!-- La cadena de origen: caja -> orden -> lote -> producto (RN01) -->
@@ -54,6 +58,7 @@
             <div class="col-12 col-lg-6">
                 <div class="vt-tarjeta h-100">
                     <div class="cabecera"><h2>Empaque</h2><th:block th:replace="~{fragments/comunes :: estadoOrden(${orden})}"/></div>
+                    <!-- [SECUENCIA CU-08 · 2.5] getDatos() → datos de la caja (código, peso, empaque, fecha) -->
                     <div class="cuerpo">
                         <dl class="row mb-0">
                             <div class="col-6 vt-dato"><dt>Código de la unidad</dt><dd class="vt-codigo" th:text="${caja.codigoTrazabilidad}">CJ</dd></div>
@@ -63,6 +68,7 @@
                             <div class="col-6 vt-dato"><dt>Tipo de empaque</dt><dd th:text="${caja.tipoEmpaque}">Empaque</dd></div>
                             <div class="col-6 vt-dato"><dt>Presentación</dt><dd th:text="${caja.presentacion}">Presentación</dd></div>
                             <div class="col-6 vt-dato"><dt>Fecha y hora de registro</dt><dd th:text="${#temporals.format(caja.fechaHoraRegistro, 'dd/MM/yyyy HH:mm')}">fecha</dd></div>
+                            <!-- [SECUENCIA CU-08 · 2.8] getSupervisor() → orden.supervisor -->
                             <div class="col-6 vt-dato"><dt>Supervisor responsable</dt><dd th:text="${orden.supervisor.nombreCompleto}">Supervisor</dd></div>
                         </dl>
                     </div>

@@ -54,6 +54,8 @@ public class CajaController {
      */
     @GetMapping("/cajas")
     public String ordenesActivas(Principal principal, Model model) {
+        // [SECUENCIA CU-03 · 1.1] abrir() → se abre la pantalla de registro de cajas
+        // [SECUENCIA CU-04 · 1.1] abrir() → se abre la pantalla de registro de cajas
         model.addAttribute("ordenes", packingService.listarOrdenesActivas(supervisorActual(principal)));
         return "packing/cajas";
     }
@@ -93,6 +95,7 @@ public class CajaController {
         try {
             Caja caja = packingService.registrarCaja(idOrden, tipoUnidad, pesoNetoKg, tipoEmpaque,
                     presentacion, supervisorActual(principal));
+            // [SECUENCIA CU-03 · 4.8] mostrar(etiquetaQR) → se abre la etiqueta de la caja
             mensajes.addFlashAttribute("exito", "Unidad registrada (" + caja.getTipoUnidad().getEtiqueta()
                     + ") con el código " + caja.getCodigoTrazabilidad() + ".");
             return "redirect:/packing/cajas/" + caja.getId();
@@ -114,6 +117,7 @@ public class CajaController {
      */
     @GetMapping("/cajas/{id}")
     public String etiqueta(@PathVariable Long id, Principal principal, Model model) {
+        // [SECUENCIA CU-04 · 2.12] mostrar(etiqueta, QR, barras) → pantalla packing/etiqueta.html
         Caja caja = packingService.obtenerCaja(id, supervisorActual(principal));
         model.addAttribute("caja", caja);
         model.addAttribute("resumen", packingService.resumir(caja.getOrden()));
@@ -132,6 +136,7 @@ public class CajaController {
     @ResponseBody
     public byte[] imagenQr(@PathVariable Long id, Principal principal) {
         Caja caja = packingService.obtenerCaja(id, supervisorActual(principal));
+        // [SECUENCIA CU-04 · 2.9] generarRepresentacion(cod) → dibuja el QR (y en imagenBarras(), el codigo de barras)
         return codigoQrService.generarQR(caja.getCodigoTrazabilidad());
     }
 

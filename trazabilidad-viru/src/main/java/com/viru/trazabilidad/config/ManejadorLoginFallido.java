@@ -64,6 +64,7 @@ public class ManejadorLoginFallido implements AuthenticationFailureHandler {
 
         } else if (error instanceof BadCredentialsException) {
             // Flujo 5.1: usuario o contrasena incorrectos.
+            // [SECUENCIA CU-01 · 1.4] actualizarIntentos() → si la clave es incorrecta, suma un intento (al 3.º se bloquea)
             boolean quedoBloqueado = usuarioService.registrarIntentoFallido(username);
             bitacoraService.registrarDeUsuario(usuario, AccionesBitacora.INICIO_SESION_FALLIDO, "Usuario",
                     idUsuario, "Credenciales inválidas para el usuario: " + username, Bitacora.FALLO);

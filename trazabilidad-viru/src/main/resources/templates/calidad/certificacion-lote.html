@@ -19,6 +19,7 @@
                 Una validación conforme levantará la inmovilización.
             </div>
 
+            <!-- [SECUENCIA CU-09 · 2.4] mostrar(resumen) → cajas por amparar, peso total y datos del lote -->
             <div class="row g-3 mb-3">
                 <div class="col-6"><div class="vt-indicador"><span class="icono"><i class="bi bi-boxes"></i></span><span><span class="valor d-block" th:text="${resumen.numeroCajas}">0</span><span class="nombre d-block">Cajas y pallets por amparar</span></span></div></div>
                 <div class="col-6"><div class="vt-indicador"><span class="icono"><i class="bi bi-speedometer"></i></span><span><span class="valor d-block" th:text="${#numbers.formatDecimal(resumen.pesoTotalKg, 1, 'COMMA', 2, 'POINT')}">0</span><span class="nombre d-block">Peso total (kg)</span></span></div></div>
@@ -40,6 +41,9 @@
             </div>
 
             <form th:action="@{/calidad/certificacion/{id}/validar(id=${lote.id})}" method="post" class="d-flex flex-wrap gap-2">
+                <!-- [SECUENCIA CU-09 · 3.0] solicitarValidacion(id) → botón «Solicitar Validación Fitosanitaria» -->
+                <!-- [SECUENCIA CU-10 · 2.0] solicitarValidacion(id) → botón «Solicitar Validación Fitosanitaria» -->
+                <!-- [SECUENCIA CU-11 · 2.0] solicitarValidacion(id) → botón «Solicitar Validación Fitosanitaria» -->
                 <button type="submit" class="btn btn-primary" th:disabled="${resumen.numeroCajas == 0}">
                     <i class="bi bi-shield-check"></i>Solicitar Validación Fitosanitaria
                 </button>

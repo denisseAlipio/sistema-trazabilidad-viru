@@ -75,8 +75,11 @@ public class DespachoService {
      * y no despachados (RN-02). Se devuelve el certificado porque trae el lote.
      */
     public List<CertificadoTrazabilidad> listarLotes() {
+        // [SECUENCIA CU-12 · 1.2] listarLotes() → lotes que se pueden despachar
         List<CertificadoTrazabilidad> disponibles = new ArrayList<>();
+        // [SECUENCIA CU-12 · 1.3] buscarCertificados() → SELECT de CERTIFICADO_TRAZABILIDAD
         for (CertificadoTrazabilidad certificado : certificadoRepository.findAllByOrderByFechaEmisionDesc()) {
+            // [SECUENCIA CU-12 · 1.4] buscarDisponibles() → solo lotes HABILITADOS (no inmovilizados ni despachados)
             if (certificado.getLote().getEstado() == EstadoLote.HABILITADO) {
                 disponibles.add(certificado);
             }
@@ -130,7 +133,8 @@ public class DespachoService {
      */
     public void verificarVigencia(List<LoteCosecha> lotes) {
         for (LoteCosecha lote : lotes) {
-            CertificadoFitosanitario certificado = fitosanitarioRepository.findByLote(lote).orElse(null);   // 2.3
+            // [SECUENCIA CU-12 · 2.3] getCertificado() → Certificado Fitosanitario del lote
+            CertificadoFitosanitario certificado = fitosanitarioRepository.findByLote(lote).orElse(null);
             if (certificado == null) {
                 throw new ReglaNegocioException("El lote " + lote.getCodigoLote()
                         + " no tiene Certificado Fitosanitario registrado. Contacte al área de calidad");
@@ -138,7 +142,8 @@ public class DespachoService {
 
             RespuestaVigencia respuesta;
             try {
-                respuesta = senasaClient.consultarVigencia(certificado);                                   // 2.4 a 2.6
+                // [SECUENCIA CU-12 · 2.4] consultarVigencia(nro) → pregunta a SENASA (simulado)
+                respuesta = senasaClient.consultarVigencia(certificado);
             } catch (RuntimeException falla) {
                 respuesta = new RespuestaVigencia(null, "Falla al invocar el servicio", 0);
             }
@@ -190,8 +195,10 @@ public class DespachoService {
      * @return el manifiesto generado y bloqueado
      */
     public ManifiestoCarga generarManifiesto(List<Long> idLotes, Long idContenedor, Usuario jefeDespacho) {
+        // [SECUENCIA CU-12 · 2.1] generar(lotes, cont) → empieza a generar el manifiesto
         List<LoteCosecha> lotes = validarSeleccion(idLotes);
-        verificarVigencia(lotes);                                                        // 2.2 (RN-05)
+        // [SECUENCIA CU-12 · 2.2] verificarVigencia() → RN-05: el Certificado Fitosanitario debe estar vigente
+        verificarVigencia(lotes);
         return transaccion.execute(estado -> crear(idLotes, idContenedor, jefeDespacho));
     }
 
@@ -205,7 +212,7 @@ public class DespachoService {
     ManifiestoCarga crear(List<Long> idLotes, Long idContenedor, Usuario jefeDespacho) {
         List<LoteCosecha> lotes = validarSeleccion(idLotes);     // se vuelve a comprobar dentro de la transaccion
 
-        // 2.7: parametros Reefer registrados en CU-13 (RN-03).
+        // [SECUENCIA CU-12 · 2.7] registrarParametros() → usa el contenedor ya registrado en CU-13 (RN-03)
         ContenedorReefer contenedor = contenedorRepository.findById(idContenedor).orElse(null);
         if (contenedor == null) {
             throw new ReglaNegocioException("Registre primero los parámetros del Contenedor Reefer (CU-13).");
@@ -220,7 +227,7 @@ public class DespachoService {
             throw new ReglaNegocioException("Los parámetros del contenedor no corresponden al producto de los lotes.");
         }
 
-        // 2.8 crear: identificador correlativo y totales de los lotes.
+        // [SECUENCIA CU-12 · 2.8] m=crear(cont, lotes, param) → INSERT en MANIFIESTO_CARGA (codigo MC-anio-numero)
         BigDecimal pesoTotal = BigDecimal.ZERO;
         for (LoteCosecha lote : lotes) {
             pesoTotal = pesoTotal.add(certificadoRepository.findByLote(lote).orElseThrow().getPesoTotalKg());
@@ -233,12 +240,15 @@ public class DespachoService {
         manifiesto.setPesoTotalKg(pesoTotal);
         manifiestoRepository.save(manifiesto);
 
-        cerrarDespacho(manifiesto, lotes);                                                // 2.9
+        // [SECUENCIA CU-12 · 2.9] cerrarDespacho(m)
+        cerrarDespacho(manifiesto, lotes);
+
+        // [SECUENCIA CU-12 · 2.12] registrar(evento) → MANIFIESTO_EMITIDO
 
         bitacoraService.registrar(AccionesBitacora.MANIFIESTO_EMITIDO, "ManifiestoCarga", manifiesto.getId(),
                 "Manifiesto " + manifiesto.getCodigoManifiesto() + " emitido: contenedor "
                         + contenedor.getNumeroContenedor() + ", precinto " + contenedor.getNumeroPrecinto()
-                        + ", " + lotes.size() + " lote(s), " + pesoTotal + " kg", Bitacora.EXITO);   // 2.12
+                        + ", " + lotes.size() + " lote(s), " + pesoTotal + " kg", Bitacora.EXITO);
         return manifiesto;
     }
 
@@ -248,10 +258,12 @@ public class DespachoService {
      * @param lotes lotes que salen en el
      */
     void cerrarDespacho(ManifiestoCarga manifiesto, List<LoteCosecha> lotes) {
-        manifiesto.bloquear();                                                            // 2.10
+        // [SECUENCIA CU-12 · 2.10] bloquear() → RN-04: el manifiesto ya no se puede modificar
+        manifiesto.bloquear();
         manifiestoRepository.save(manifiesto);
         for (LoteCosecha lote : lotes) {
-            lote.marcarDespachado(manifiesto);                                            // 2.11
+            // [SECUENCIA CU-12 · 2.11] marcarDespachado() → el lote pasa a DESPACHADO
+            lote.marcarDespachado(manifiesto);
             loteRepository.save(lote);
         }
     }

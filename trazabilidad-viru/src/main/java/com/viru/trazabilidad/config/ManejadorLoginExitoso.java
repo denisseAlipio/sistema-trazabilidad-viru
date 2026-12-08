@@ -43,13 +43,16 @@ public class ManejadorLoginExitoso implements AuthenticationSuccessHandler {
     @Override
     public void onAuthenticationSuccess(HttpServletRequest peticion, HttpServletResponse respuesta,
                                         Authentication autenticacion) throws IOException {
+        // Si la clave es correcta, los intentos fallidos vuelven a cero (paso 1.4)
         usuarioService.reiniciarIntentos(autenticacion.getName());
 
         Usuario usuario = usuarioService.buscarPorUsername(autenticacion.getName());
+        // [SECUENCIA CU-01 · 1.5] registrar(evento) → se avisa a la bitacora
         bitacoraService.registrarDeUsuario(usuario, AccionesBitacora.INICIO_SESION, "Usuario",
                 usuario.getId(), "Inicio de sesión con el rol " + usuario.getRol().getEtiqueta(),
                 Bitacora.EXITO);
 
+        // [SECUENCIA CU-01 · 1.7] verificarRol(u) → se envia al usuario a /panel (PanelController)
         respuesta.sendRedirect(peticion.getContextPath() + "/panel");
     }
 }

@@ -54,6 +54,8 @@ public class ProtocoloFrioService {
      * @throws ReglaNegocioException si el producto no tiene rangos
      */
     public ProtocoloFrio obtenerRangos(Producto producto) {
+        // [SECUENCIA CU-13 · 2.2] obtenerRangos(producto)
+        // [SECUENCIA CU-13 · 2.3] rangos=buscarPorProducto() → SELECT de PROTOCOLO_FRIO
         ProtocoloFrio protocolo = protocoloRepository.findByProducto(producto).orElse(null);
         if (protocolo == null) {
             // Precondicion de CU-13: los rangos deben estar configurados.
@@ -75,6 +77,7 @@ public class ProtocoloFrioService {
         if (humedad.scale() > 2) {
             throw new ReglaNegocioException("La Humedad Relativa admite como máximo 2 decimales.");
         }
+        // [SECUENCIA CU-13 · 3.2] getRangoHumedad() → compara con el minimo y maximo del protocolo
         if (!protocolo.humedadEnRango(humedad)) {
             throw new ReglaNegocioException("La Humedad Relativa ingresada (" + num(humedad)
                     + " %) está fuera del rango permitido (" + num(protocolo.getHumedadMinPct()) + " % – "
@@ -94,6 +97,7 @@ public class ProtocoloFrioService {
         if (temperatura.scale() > 2) {
             throw new ReglaNegocioException("La Temperatura Set Point admite como máximo 2 decimales.");
         }
+        // [SECUENCIA CU-13 · 3.4] getRangoTemperatura() → compara con el minimo y maximo del protocolo
         if (!protocolo.temperaturaEnRango(temperatura)) {
             throw new ReglaNegocioException("La Temperatura Set Point ingresada (" + num(temperatura)
                     + " °C) está fuera del rango permitido (" + num(protocolo.getTemperaturaMinC()) + " °C – "
@@ -133,9 +137,13 @@ public class ProtocoloFrioService {
     @Transactional
     public ContenedorReefer registrarParametros(Producto producto, String numeroContenedor,
                                                 BigDecimal temperatura, BigDecimal humedad, String precinto) {
+        // [SECUENCIA CU-13 · 3.6] registrarParametros(param) → valida y guarda
         ProtocoloFrio protocolo = obtenerRangos(producto);
+        // [SECUENCIA CU-13 · 3.1] validarHumedad(humedad)
         validarHumedad(protocolo, humedad);
+        // [SECUENCIA CU-13 · 3.3] validarTemperatura(temp)
         validarTemperatura(protocolo, temperatura);
+        // [SECUENCIA CU-13 · 3.5] validarPrecinto(precinto) → obligatorio y no repetido
         String numeroPrecinto = validarPrecinto(precinto);
 
         ContenedorReefer contenedor = new ContenedorReefer();
@@ -144,12 +152,14 @@ public class ProtocoloFrioService {
         contenedor.setTemperaturaSetPointC(temperatura);
         contenedor.setHumedadRelativaPct(humedad);
         contenedor.setNumeroPrecinto(numeroPrecinto);
-        contenedorRepository.save(contenedor);                                    // 3.7
+        // [SECUENCIA CU-13 · 3.7] guardar(contenedor) → INSERT en CONTENEDOR_REEFER
+        contenedorRepository.save(contenedor);
 
+        // [SECUENCIA CU-13 · 3.8] registrar(evento) → PARAMETROS_REEFER_REGISTRADOS
         bitacoraService.registrar(AccionesBitacora.PARAMETROS_REEFER_REGISTRADOS, "ContenedorReefer",
                 contenedor.getId(), "Contenedor " + contenedor.getNumeroContenedor() + ": set point "
                         + num(temperatura) + " °C, humedad " + num(humedad) + " %, precinto " + numeroPrecinto,
-                Bitacora.EXITO);                                                  // 3.8
+                Bitacora.EXITO);
         return contenedor;
     }
 

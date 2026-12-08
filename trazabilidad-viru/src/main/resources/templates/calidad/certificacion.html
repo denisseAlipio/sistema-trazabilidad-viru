@@ -30,6 +30,7 @@
                 </tr>
                 </thead>
                 <tbody>
+                <!-- [SECUENCIA CU-09 · 1.5] mostrar(lotes) → tabla de lotes pendientes -->
                 <tr th:each="r : ${pendientes}">
                     <td class="vt-codigo" th:text="${r.lote.codigoLote}">L-000</td>
                     <td th:text="${r.lote.producto.nombre}">Producto</td>
@@ -44,6 +45,7 @@
                         <small th:if="${r.lote.estaInmovilizado()}" class="d-block vt-suave">Pendiente de revalidación</small>
                     </td>
                     <td class="text-end">
+                        <!-- [SECUENCIA CU-09 · 2.0] revisarLote(id) → botón «Revisar lote» -->
                         <a class="btn btn-primary" th:href="@{/calidad/certificacion/{id}(id=${r.lote.id})}">Revisar lote</a>
                     </td>
                 </tr>

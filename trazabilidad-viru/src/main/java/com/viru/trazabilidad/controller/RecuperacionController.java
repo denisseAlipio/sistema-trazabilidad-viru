@@ -29,6 +29,8 @@ public class RecuperacionController {
     /** 1.1 abrir: formulario que pide el correo registrado (CU-02, paso 2). */
     @GetMapping
     public String abrir() {
+        // [SECUENCIA CU-01 · 2.1] abrir() → pantalla para recuperar la contraseña
+        // [SECUENCIA CU-02 · 1.1] abrir() → pantalla que pide el correo
         return "recuperar";
     }
 
@@ -61,10 +63,12 @@ public class RecuperacionController {
      */
     @GetMapping("/nueva")
     public String abrirEnlace(@RequestParam(required = false) String token, Model model) {
+        // [SECUENCIA CU-02 · 3.0] abrirEnlace(token) → el usuario abre el enlace que recibio por correo
         try {
             recuperacionService.validarToken(token);
             model.addAttribute("token", token);
-            return "nueva-contrasena";                     // 3.3 mostrarFormulario
+            // [SECUENCIA CU-02 · 3.3] mostrarFormulario() → pantalla para escribir la nueva clave
+            return "nueva-contrasena";
         } catch (ReglaNegocioException error) {
             model.addAttribute("error", error.getMessage());   // flujo 6.1
             return "recuperar";
@@ -92,7 +96,8 @@ public class RecuperacionController {
         }
         try {
             recuperacionService.actualizarContrasena(token, clave, confirmacion);
-            return "redirect:/login?recuperada";           // paso 10
+            // [SECUENCIA CU-02 · 4.7] mostrar(mensaje) → vuelve al login con «contraseña actualizada»
+            return "redirect:/login?recuperada";
         } catch (ReglaNegocioException error) {
             model.addAttribute("error", error.getMessage());   // flujo 9.1
             model.addAttribute("token", token);

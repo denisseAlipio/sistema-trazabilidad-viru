@@ -40,9 +40,12 @@ public class SenasaClientSimulado implements SenasaClient {
     @Override
     public RespuestaValidacion validarEstadoSanitario(LoteCosecha lote) {
         long inicio = System.currentTimeMillis();
-        Map<String, String> solicitud = construirSolicitud(lote);     // 2.4
-        ResultadoValidacion resultado = enviar(solicitud);             // 2.6 a 2.8
-        return procesarRespuesta(lote, resultado, inicio);             // 2.9
+        // [SECUENCIA CU-10 · 2.4] construirSolicitud(datos) → arma los datos que se envian
+        Map<String, String> solicitud = construirSolicitud(lote);
+        // [SECUENCIA CU-10 · 2.6] enviar(solicitud) → se "envia" a SENASA (simulado)
+        ResultadoValidacion resultado = enviar(solicitud);
+        // [SECUENCIA CU-10 · 2.9] procesarRespuesta(respuesta) → dictamen y datos del certificado fitosanitario
+        return procesarRespuesta(lote, resultado, inicio);
     }
 
     /**
@@ -52,11 +55,13 @@ public class SenasaClientSimulado implements SenasaClient {
      */
     private Map<String, String> construirSolicitud(LoteCosecha lote) {
         Map<String, String> solicitud = new LinkedHashMap<>();
+        // [SECUENCIA CU-10 · 2.3] getDatos() → datos del lote (codigo, fundo, variedad, productor)
         solicitud.put("codigoLote", lote.getCodigoLote());
         solicitud.put("fundo", lote.getFundo());
         solicitud.put("variedad", lote.getVariedad());
         solicitud.put("codigoProductor", lote.getCodigoProductor());
         // La API Key viene de una variable de entorno; nunca se muestra ni se registra.
+        // [SECUENCIA CU-10 · 2.5] getApiKey() → credencial de la variable de entorno SENASA_API_KEY
         solicitud.put("apiKey", propiedades.getApiKey());
         return solicitud;
     }
@@ -68,6 +73,8 @@ public class SenasaClientSimulado implements SenasaClient {
      */
     private ResultadoValidacion enviar(Map<String, String> solicitud) {
         String codigoLote = solicitud.get("codigoLote");
+        // [SECUENCIA CU-10 · 2.7] consultar(solicitud) y [SECUENCIA CU-10 · 2.8] responder(estado)
+        // → en el simulador, SENASA "responde" segun la lista de application.properties donde este el lote
         if (propiedades.getNoConforme().contains(codigoLote)) {
             return ResultadoValidacion.NO_CONFORME;
         }
@@ -142,6 +149,8 @@ public class SenasaClientSimulado implements SenasaClient {
         String codigoLote = certificado.getLote().getCodigoLote();
         String numero = certificado.getNumeroCertificado();
 
+        // [SECUENCIA CU-12 · 2.5] consultar(nro) y [SECUENCIA CU-12 · 2.6] responder(estado)
+        // → en el simulador, SENASA "responde" segun la lista de application.properties donde este el lote
         EstadoCertificadoFito estado;
         String detalle;
         if (propiedades.getVigenciaErrorConexion().contains(codigoLote)) {

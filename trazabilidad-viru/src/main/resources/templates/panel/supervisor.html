@@ -11,7 +11,10 @@
             <p>Consulte el stock de los lotes, genere órdenes de packing y registre las cajas con su código QR.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
+            <!-- [SECUENCIA CU-05 · 1.0] nuevaOrden() → botón «Nueva Orden» -->
             <a class="btn btn-primary" th:href="@{/packing/ordenes/nueva}"><i class="bi bi-clipboard-plus"></i>Nueva Orden</a>
+            <!-- [SECUENCIA CU-03 · 1.0] registrarCajas() → botón «Registrar cajas» -->
+            <!-- [SECUENCIA CU-04 · 1.0] registrarCajas() → botón «Registrar cajas» -->
             <a class="btn btn-outline-primary" th:href="@{/packing/cajas}"><i class="bi bi-qr-code"></i>Registrar cajas</a>
         </div>
     </div>
@@ -89,6 +92,8 @@
                 <a class="vt-accion" th:href="@{/packing/lotes}">
                     <i class="bi bi-box-seam"></i><span>Catálogo de lotes<small>Stock por fundo, variedad, calibre y fecha</small></span>
                 </a>
+                <!-- [SECUENCIA CU-06 · 1.0] ordenesPacking() → acceso «Completar una orden» -->
+                <!-- [SECUENCIA CU-07 · 1.0] ordenesPacking() → acceso «Completar una orden» -->
                 <a class="vt-accion" th:href="@{/packing/ordenes(estado='EN_PROCESO')}">
                     <i class="bi bi-check2-circle"></i><span>Completar una orden<small>Órdenes En Proceso listas para cerrar</small></span>
                 </a>

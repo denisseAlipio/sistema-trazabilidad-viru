@@ -83,13 +83,16 @@ public class CertificacionService {
      * @return la caja encontrada, con su orden, lote y supervisor
      */
     public Caja consultarHistorial(String codigoCaja) {
+        // [SECUENCIA CU-08 · 2.2] buscarCaja(cod) → se limpia el codigo y se busca la caja
         String codigo = (codigoCaja == null) ? "" : codigoCaja.trim().toUpperCase();
+        // [SECUENCIA CU-08 · 2.3] buscarPorCodigo(cod) → SELECT en CAJA
         Caja caja = cajaRepository.findByCodigoTrazabilidad(codigo).orElse(null);
         if (caja == null) {
             // Flujo alterno 4.1 (texto del informe)
             throw new ReglaNegocioException("El código " + codigo + " no se encuentra en el Registro de Cajas. "
                     + "Verifique el código e intente nuevamente");
         }
+        // [SECUENCIA CU-08 · 2.4] obtenerFicha(caja) → con la caja se llega a su orden, lote y supervisor
         return caja;
     }
 
@@ -102,7 +105,10 @@ public class CertificacionService {
      * certificados, incluidos los inmovilizados pendientes de revalidacion.
      */
     public List<ResumenLoteEmpacado> listarLotesPendientes() {
+        // [SECUENCIA CU-09 · 1.2] listarLotesPendientes() → lotes con ordenes completadas y sin certificado
         List<ResumenLoteEmpacado> pendientes = new ArrayList<>();
+        // [SECUENCIA CU-09 · 1.3] buscarCompletadas() y [SECUENCIA CU-09 · 1.4] buscarCertificados()
+        // → una sola consulta en LOTE_COSECHA, ORDEN_PACKING y CERTIFICADO_TRAZABILIDAD
         for (LoteCosecha lote : loteRepository.buscarPendientesDeCertificacion(EstadoOrden.COMPLETADO)) {
             pendientes.add(resumir(lote));
         }
@@ -111,6 +117,7 @@ public class CertificacionService {
 
     /** CU-09, paso 4: resumen del lote (numero de cajas y peso total). */
     public ResumenLoteEmpacado getDatos(Long idLote) {
+        // [SECUENCIA CU-09 · 2.2] getDatos() → SELECT del lote en LOTE_COSECHA
         return resumir(buscarLote(idLote));
     }
 
@@ -122,23 +129,30 @@ public class CertificacionService {
      * @return resultado de SENASA, mensaje y (si fue Conforme) el certificado
      */
     public ResultadoEmision emitirCertificado(Long idLote, Usuario tecnico) {
+        // [SECUENCIA CU-09 · 3.1] emitir(lote) → empieza la emision del certificado
+        // [SECUENCIA CU-10 · 2.1] emitir(lote) → empieza la emision del certificado
+        // [SECUENCIA CU-11 · 2.1] emitir(lote) → empieza la emision del certificado
         LoteCosecha lote = buscarLote(idLote);
         validarPrecondiciones(lote);
 
         // ---- Paso 6: CU-10 Validar Estado Sanitario (fuera de la transaccion) ----
         RespuestaValidacion respuesta;
         try {
+            // [SECUENCIA CU-09 · 3.2] validarEstadoSanitario(lote) → se consulta a SENASA (CU-10)
+            // [SECUENCIA CU-10 · 2.2] validarEstadoSanitario(lote) → se consulta a SENASA (simulado)
             respuesta = senasaClient.validarEstadoSanitario(lote);
         } catch (RuntimeException falla) {
             // Cualquier falla inesperada del cliente se trata como error de conexion.
             respuesta = new RespuestaValidacion(ResultadoValidacion.ERROR_CONEXION,
                     "Falla al invocar el servicio", null, null, null, 0);
         }
+        // [SECUENCIA CU-10 · 2.12] resultado(estado) → Conforme, No Conforme, Sin Respuesta o error
         ResultadoValidacion resultado = respuesta.getResultado();
 
         // CU-10, paso 7: la bitacora registra la consulta, la respuesta y el tiempo.
         boolean huboRespuesta = resultado == ResultadoValidacion.CONFORME
                 || resultado == ResultadoValidacion.NO_CONFORME;
+        // [SECUENCIA CU-10 · 2.10] registrar(evento) → se avisa a la bitacora (respuesta y tiempo)
         bitacoraService.registrar(AccionesBitacora.VALIDACION_SENASA, "LoteCosecha", lote.getId(),
                 "Consulta a SENASA (simulada) del lote " + lote.getCodigoLote() + ". Respuesta: "
                         + resultado.getEtiqueta() + ". Tiempo de respuesta: " + respuesta.getTiempoRespuestaMs()
@@ -159,6 +173,8 @@ public class CertificacionService {
         if (resultado == ResultadoValidacion.NO_CONFORME) {
             // Flujo alterno 7.1: se extiende a CU-11 Inmovilizar Lote.
             String dictamen = respuesta.getDictamen();
+            // [SECUENCIA CU-09 · 3.7] inmovilizarLote(lote, motivo) → si SENASA dice No Conforme (CU-11)
+            // [SECUENCIA CU-11 · 2.2] inmovilizarLote(lote, motivo) → si SENASA dice No Conforme
             transaccion.executeWithoutResult(estado -> inmovilizar(idLote, dictamen));
             return new ResultadoEmision(resultado, "Lote " + lote.getCodigoLote()
                     + " inmovilizado. Motivo: No conformidad fitosanitaria SENASA — " + dictamen
@@ -208,6 +224,7 @@ public class CertificacionService {
         certificado.setResultadoSenasa(respuesta.getResultado());
         certificado.setTotalCajas(cajas.size());
         certificado.setPesoTotalKg(pesoTotal);
+        // [SECUENCIA CU-09 · 3.6] guardar(certificado) → INSERT en CERTIFICADO_TRAZABILIDAD (si fue Conforme)
         certificadoRepository.save(certificado);
 
         // Paso 8: "registrando las cajas amparadas".
@@ -231,10 +248,12 @@ public class CertificacionService {
 
         // Paso 9: si el lote estaba inmovilizado (revalidacion), se levanta.
         if (lote.estaInmovilizado()) {
+            // [SECUENCIA CU-09 · 3.3] levantarInmovilizacion(lote) → solo si el lote estaba inmovilizado
             levantarInmovilizacion(lote);
         }
 
         // Paso 10: bitacora.
+        // [SECUENCIA CU-09 · 3.8] registrar(evento) → se avisa a la bitacora
         bitacoraService.registrar(AccionesBitacora.CERTIFICADO_EMITIDO, "CertificadoTrazabilidad",
                 certificado.getId(), "Certificado " + certificado.getCodigoCertificado() + " emitido para el lote "
                         + lote.getCodigoLote() + ": " + cajas.size() + " cajas amparadas, " + pesoTotal + " kg",
@@ -261,6 +280,7 @@ public class CertificacionService {
         }
 
         // Paso 2 (o flujo 2.1: si ya estaba inmovilizado, solo actualiza la fecha).
+        // [SECUENCIA CU-11 · 2.3] inmovilizar(motivo, fecha) → UPDATE en LOTE_COSECHA (estado Inmovilizado)
         lote.inmovilizar(motivo);
         loteRepository.save(lote);
 
@@ -268,7 +288,9 @@ public class CertificacionService {
         // revalidacion fallida (flujo 2.1) se omite para no duplicar el bloqueo.
         int ordenesBloqueadas = 0;
         if (!yaEstabaInmovilizado) {
+            // [SECUENCIA CU-11 · 2.4] bloquearOrdenes(lote) → sus ordenes Pendiente y En Proceso
             for (OrdenPacking orden : ordenRepository.findByLoteAndEstadoIn(lote, ESTADOS_ACTIVOS)) {
+                // [SECUENCIA CU-11 · 2.5] bloquear() → UPDATE en ORDEN_PACKING
                 orden.bloquear();
                 ordenRepository.save(orden);
                 ordenesBloqueadas++;
@@ -277,7 +299,9 @@ public class CertificacionService {
 
         // Paso 4: la "alerta" al Tecnico y al Administrador es el aviso de lotes
         // inmovilizados que muestran sus paneles (no se envian correos).
+        // [SECUENCIA CU-11 · 2.6] notificarAlerta(lote) → el aviso rojo «Lotes inmovilizados» de los paneles
         // Paso 6: bitacora con el detalle completo del motivo.
+        // [SECUENCIA CU-11 · 2.7] registrar(evento) → se avisa a la bitacora
         bitacoraService.registrar(AccionesBitacora.LOTE_INMOVILIZADO, "LoteCosecha", lote.getId(),
                 "Lote " + lote.getCodigoLote() + " inmovilizado. " + motivo + ". Órdenes bloqueadas: "
                         + ordenesBloqueadas + (yaEstabaInmovilizado ? " (revalidación fallida)" : ""),
@@ -289,9 +313,11 @@ public class CertificacionService {
      * @param lote lote que vuelve a estar habilitado
      */
     void levantarInmovilizacion(LoteCosecha lote) {
+        // [SECUENCIA CU-09 · 3.4] habilitar() → el lote vuelve a estar Habilitado
         lote.levantarInmovilizacion();
         loteRepository.save(lote);
         for (OrdenPacking orden : ordenRepository.findByLoteAndEstadoIn(lote, ESTADOS_ACTIVOS)) {
+            // [SECUENCIA CU-09 · 3.5] desbloquear() → sus ordenes se desbloquean
             orden.desbloquear();
             ordenRepository.save(orden);
         }
@@ -405,6 +431,7 @@ public class CertificacionService {
      * @return resumen con cajas y peso total
      */
     private ResumenLoteEmpacado resumir(LoteCosecha lote) {
+        // [SECUENCIA CU-09 · 2.3] buscarSinCertificado(id) → cajas de ordenes completadas aun sin certificado
         List<Caja> cajas = cajaRepository.buscarSinCertificado(lote, EstadoOrden.COMPLETADO);
         BigDecimal pesoTotal = BigDecimal.ZERO;
         for (Caja caja : cajas) {

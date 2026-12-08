@@ -70,13 +70,16 @@ public class RecuperacionService {
      */
     @Transactional
     public void validarCorreo(String correo, String urlBase) {
+        // [SECUENCIA CU-02 · 2.1] validarCorreo(correo) → el correo debe ser de una cuenta activa
         String email = (correo == null) ? "" : correo.trim();
-        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email).orElse(null);    // 2.2 buscarPorCorreo
+        // [SECUENCIA CU-02 · 2.2] buscarPorCorreo(correo) → SELECT en USUARIO
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email).orElse(null);
         if (usuario == null || !usuario.isActivo()) {
             // Flujo 4.1 (texto del informe)
             throw new ReglaNegocioException("El correo ingresado no está asociado a ninguna cuenta");
         }
-        generarToken(usuario, urlBase);                                                     // 2.3
+        // [SECUENCIA CU-02 · 2.3] generarToken(u) → crea el enlace secreto
+        generarToken(usuario, urlBase);
     }
 
     /**
@@ -99,9 +102,11 @@ public class RecuperacionService {
 
         TokenRecuperacion registro = new TokenRecuperacion(usuario, resumir(token),
                 LocalDateTime.now().plusMinutes(MINUTOS_VIGENCIA));
-        tokenRepository.save(registro);                                                     // 2.4 guardar
+        // [SECUENCIA CU-02 · 2.4] guardar(token, expira) → INSERT en TOKEN_RECUPERACION (vence en 30 min)
+        tokenRepository.save(registro);
 
-        envioCorreo.enviarCorreo(usuario.getEmail(), urlBase + "/recuperar/nueva?token=" + token);   // 2.5
+        // [SECUENCIA CU-02 · 2.5] enviarCorreo(correo, enlace) → correo simulado (se ve en la consola)
+        envioCorreo.enviarCorreo(usuario.getEmail(), urlBase + "/recuperar/nueva?token=" + token);
         bitacoraService.registrarDeUsuario(usuario, AccionesBitacora.RECUPERACION_SOLICITADA, "Usuario",
                 usuario.getId(), "Enlace de recuperación de contraseña enviado (correo simulado)", Bitacora.EXITO);
     }
@@ -116,10 +121,12 @@ public class RecuperacionService {
      * @return el registro del enlace, si esta vigente
      */
     public TokenRecuperacion validarToken(String token) {
+        // [SECUENCIA CU-02 · 3.1] validarToken(token) → el enlace debe existir, no estar usado ni vencido
         if (token == null || token.isBlank()) {
             throw new ReglaNegocioException(MSG_ENLACE_VENCIDO);
         }
-        TokenRecuperacion registro = tokenRepository.findByTokenHash(resumir(token)).orElse(null);  // 3.2
+        // [SECUENCIA CU-02 · 3.2] buscarVigente(token) → SELECT en TOKEN_RECUPERACION
+        TokenRecuperacion registro = tokenRepository.findByTokenHash(resumir(token)).orElse(null);
         if (registro == null || !registro.estaVigente(LocalDateTime.now())) {
             // Flujo 6.1 (texto del informe)
             throw new ReglaNegocioException(MSG_ENLACE_VENCIDO);
@@ -140,11 +147,13 @@ public class RecuperacionService {
      */
     @Transactional
     public void actualizarContrasena(String token, String clave, String confirmacion) {
+        // [SECUENCIA CU-02 · 4.2] actualizarContrasena(u, clave) → antes se revisa el enlace y la politica (4.1)
         TokenRecuperacion registro = validarToken(token);
         if (clave == null || !clave.equals(confirmacion)) {
             throw new ReglaNegocioException("La contraseña y su confirmación no coinciden.");
         }
-        List<String> faltantes = usuarioService.criteriosIncumplidos(clave);               // 4.1
+        // [SECUENCIA CU-02 · 4.1] validarPolitica(clave) → minimo 8 caracteres, mayuscula, numero y simbolo
+        List<String> faltantes = usuarioService.criteriosIncumplidos(clave);
         if (!faltantes.isEmpty()) {
             // Flujo 9.1: se muestran los criterios incumplidos.
             throw new ReglaNegocioException("La contraseña no cumple la política de seguridad. Falta: "
@@ -152,13 +161,16 @@ public class RecuperacionService {
         }
 
         Usuario usuario = registro.getUsuario();
-        usuario.cambiarClave(passwordEncoder.encode(clave));                                // 4.3
+        // [SECUENCIA CU-02 · 4.3] cambiarClave(hash) → UPDATE en USUARIO (se guarda solo el hash BCrypt)
+        usuario.cambiarClave(passwordEncoder.encode(clave));
         usuarioRepository.save(usuario);
-        registro.invalidar();                                                               // 4.4
+        // [SECUENCIA CU-02 · 4.4] invalidar() → el enlace ya no sirve otra vez
+        registro.invalidar();
         tokenRepository.save(registro);
 
+        // [SECUENCIA CU-02 · 4.5] registrar(evento) → se avisa a la bitacora
         bitacoraService.registrarDeUsuario(usuario, AccionesBitacora.CONTRASENA_RECUPERADA, "Usuario",
-                usuario.getId(), "Contraseña actualizada mediante el enlace de recuperación", Bitacora.EXITO);   // 4.5
+                usuario.getId(), "Contraseña actualizada mediante el enlace de recuperación", Bitacora.EXITO);
     }
 
     /**

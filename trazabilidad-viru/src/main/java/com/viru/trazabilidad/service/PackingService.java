@@ -84,6 +84,7 @@ public class PackingService {
      */
     public List<ResumenLote> listarLotesDisponibles(String fundo, String variedad, String calibre,
                                                     LocalDate fechaCosecha) {
+        // [SECUENCIA CU-05 · 1.2] consultarLotes(filtros) → solo lotes habilitados y con stock
         List<ResumenLote> disponibles = new ArrayList<>();
         for (ResumenLote resumen : loteService.consultarCatalogo(fundo, variedad, calibre, fechaCosecha)) {
             // Solo lotes habilitados (ni inmovilizados ni despachados) y con stock.
@@ -109,6 +110,7 @@ public class PackingService {
                                      String observaciones, Usuario supervisor) {
         LoteCosecha lote = loteService.obtener(idLote);
 
+        // [SECUENCIA CU-05 · 3.1] validarCantidad(cantidad) → si algo no cumple, se muestra un mensaje y no se guarda nada
         // Precondicion de CU-05: el lote no debe estar inmovilizado.
         if (lote.estaInmovilizado()) {
             throw new ReglaNegocioException("El lote " + lote.getCodigoLote()
@@ -128,7 +130,7 @@ public class PackingService {
         presentacion = textoObligatorio(presentacion, "La presentación de empaque", 60);
         observaciones = textoOpcional(observaciones, "Las observaciones", 300);
 
-        // Paso 7: se RECALCULA el stock no comprometido y se valida la cantidad.
+        // [SECUENCIA CU-05 · 3.2] calcularStock(id) → se vuelve a calcular el stock disponible
         BigDecimal disponible = loteService.stockNoComprometido(lote);
         if (cantidadKg.compareTo(disponible) > 0) {
             // Flujo alterno 7.1 (texto del informe)
@@ -137,7 +139,7 @@ public class PackingService {
                     + " kg). Ajuste la cantidad");
         }
 
-        // Paso 8: orden en estado Pendiente con codigo correlativo.
+        // [SECUENCIA CU-05 · 3.3] generarOrden(lote, cantidad) → se arma la orden en estado Pendiente
         OrdenPacking orden = new OrdenPacking();
         orden.setLote(lote);
         orden.setSupervisor(supervisor);
@@ -145,9 +147,10 @@ public class PackingService {
         orden.setCantidadKg(cantidadKg);
         orden.setPresentacion(presentacion);
         orden.setObservaciones(observaciones);
+        // [SECUENCIA CU-05 · 3.4] guardar(orden) → INSERT en ORDEN_PACKING
         ordenRepository.save(orden);
 
-        // Paso 9: bitacora.
+        // [SECUENCIA CU-05 · 3.5] registrar(evento) → se avisa a la bitacora
         bitacoraService.registrar(AccionesBitacora.ORDEN_GENERADA, "OrdenPacking", orden.getId(),
                 "Orden " + orden.getCodigoOrden() + " generada: " + kg(cantidadKg) + " kg del lote "
                         + lote.getCodigoLote() + ", presentación " + presentacion, Bitacora.EXITO);
@@ -166,9 +169,11 @@ public class PackingService {
      */
     public List<ResumenOrden> listarOrdenes(Usuario supervisor, EstadoOrden estado) {
         List<OrdenPacking> ordenes;
+        // [SECUENCIA CU-06 · 1.2] listarOrdenes(EN_PROCESO) → ordenes del supervisor, filtradas por estado
         if (estado == null) {
             ordenes = ordenRepository.findBySupervisorOrderByFechaCreacionDesc(supervisor);
         } else {
+            // [SECUENCIA CU-06 · 1.3] buscarPorEstado() → SELECT en ORDEN_PACKING
             ordenes = ordenRepository.findBySupervisorAndEstadoOrderByFechaCreacionDesc(supervisor, estado);
         }
         return resumirTodas(ordenes);
@@ -181,6 +186,8 @@ public class PackingService {
      * @return sus ordenes activas
      */
     public List<ResumenOrden> listarOrdenesActivas(Usuario supervisor) {
+        // [SECUENCIA CU-03 · 1.2] listarOrdenes() → ordenes Pendiente o En Proceso, sin las bloqueadas
+        // [SECUENCIA CU-03 · 1.3] buscarActivas() → SELECT en ORDEN_PACKING
         return resumirTodas(ordenRepository
                 .findBySupervisorAndEstadoInAndBloqueadaFalseOrderByFechaCreacionDesc(supervisor, ESTADOS_ACTIVOS));
     }
@@ -206,9 +213,13 @@ public class PackingService {
      * @return resumen con sus valores calculados
      */
     public ResumenOrden resumir(OrdenPacking orden) {
+        // [SECUENCIA CU-03 · 2.1] calcularSaldo(id) → saldo = cantidad de la orden - peso ya empacado
+        // [SECUENCIA CU-03 · 2.3] sumarPeso(id) → suma el peso de las cajas de la orden
         BigDecimal empacado = sumarPeso(orden);
+        // [SECUENCIA CU-03 · 2.2] getCantidad() → kilos pedidos en la orden
+        BigDecimal cantidad = orden.getCantidadKg();
         return new ResumenOrden(orden, cajaRepository.countByOrden(orden), empacado,
-                orden.getCantidadKg().subtract(empacado));
+                cantidad.subtract(empacado));
     }
 
     /**
@@ -241,6 +252,7 @@ public class PackingService {
 
     /** CU-03, paso 4: saldo restante = cantidad de la orden - peso de las cajas ya registradas. */
     public BigDecimal getSaldo(OrdenPacking orden) {
+        // [SECUENCIA CU-03 · 3.3] getSaldo() → kilos que faltan empacar en la orden
         return orden.getCantidadKg().subtract(sumarPeso(orden));
     }
 
@@ -251,6 +263,7 @@ public class PackingService {
      * @return true si el peso es valido
      */
     public boolean validarPeso(BigDecimal pesoNetoKg, BigDecimal saldo) {
+        // [SECUENCIA CU-03 · 3.2] validarPeso(peso) → mayor que cero y sin pasar el saldo
         return pesoNetoKg.compareTo(BigDecimal.ZERO) > 0 && pesoNetoKg.compareTo(saldo) <= 0;
     }
 
@@ -260,6 +273,7 @@ public class PackingService {
      * @return suma del peso neto (cero si no tiene cajas)
      */
     public BigDecimal sumarPeso(OrdenPacking orden) {
+        // [SECUENCIA CU-07 · 2.4] sumarPeso(id) → SELECT SUM del peso en CAJA
         BigDecimal suma = cajaRepository.sumarPesoPorOrden(orden);
         return (suma == null) ? BigDecimal.ZERO : suma;
     }
@@ -277,6 +291,8 @@ public class PackingService {
     @Transactional
     public Caja registrarCaja(Long idOrden, TipoUnidad tipoUnidad, BigDecimal pesoNetoKg,
                               String tipoEmpaque, String presentacion, Usuario supervisor) {
+        // [SECUENCIA CU-03 · 4.1] registrar(caja) → empieza el registro de la caja
+        // [SECUENCIA CU-04 · 2.1] registrar(caja) → empieza el registro de la caja
         OrdenPacking orden = obtenerOrden(idOrden, supervisor);
 
         // Precondiciones de CU-03: orden Pendiente o En Proceso, y no bloqueada.
@@ -307,7 +323,7 @@ public class PackingService {
         tipoEmpaque = textoObligatorio(tipoEmpaque, "El tipo de empaque", 60);
         presentacion = textoObligatorio(presentacion, "La presentación", 60);
 
-        // Paso 5 / flujo 5.1: el peso no puede superar el saldo restante.
+        // Paso 5 / flujo 5.1: el peso no puede superar el saldo restante (pasos 3.2 y 3.3 del diagrama).
         BigDecimal saldo = getSaldo(orden);
         if (!validarPeso(pesoNetoKg, saldo)) {
             throw new ReglaNegocioException("El peso ingresado (" + kg(pesoNetoKg)
@@ -316,6 +332,8 @@ public class PackingService {
         }
 
         // Paso 7: CU-04 asigna el codigo unico.
+        // [SECUENCIA CU-03 · 4.2] asignarQR() → pide un codigo unico (CU-04)
+        // [SECUENCIA CU-04 · 2.2] asignarCodigoQR(caja) → pide un codigo unico
         String codigo = asignarCodigoQR(orden);
 
         // Paso 8: se guarda la caja, ligada a la orden (y por ella al lote: RN01).
@@ -327,15 +345,20 @@ public class PackingService {
         caja.setPesoNetoKg(pesoNetoKg);
         caja.setTipoEmpaque(tipoEmpaque);
         caja.setPresentacion(presentacion);
+        // [SECUENCIA CU-03 · 4.3] guardar(caja, cod) → INSERT en CAJA
         cajaRepository.save(caja);
 
         // Paso 9: con la primera caja, la orden pasa de Pendiente a En Proceso.
+        // [SECUENCIA CU-03 · 4.4] actualizarEstado() → solo con la primera caja
         if (orden.getEstado() == EstadoOrden.PENDIENTE) {
+            // [SECUENCIA CU-03 · 4.5] cambiarEstado() → UPDATE en ORDEN_PACKING (En Proceso)
             orden.cambiarEstado(EstadoOrden.EN_PROCESO);
             ordenRepository.save(orden);
         }
 
         // Paso 10: bitacora.
+        // [SECUENCIA CU-03 · 4.6] registrar(evento) → se avisa a la bitacora
+        // [SECUENCIA CU-04 · 2.10] registrar(evento) → se avisa a la bitacora
         bitacoraService.registrar(AccionesBitacora.CAJA_REGISTRADA, "Caja", caja.getId(),
                 "Unidad registrada: " + tipoUnidad.getEtiqueta() + " " + codigo + ", " + kg(pesoNetoKg)
                         + " kg, orden " + orden.getCodigoOrden() + ", lote " + orden.getLote().getCodigoLote(),
@@ -351,6 +374,9 @@ public class PackingService {
      */
     public String asignarCodigoQR(OrdenPacking orden) {
         // Paso 2 / flujo 2.1: la orden debe estar vinculada a un lote y en un estado valido.
+        // [SECUENCIA CU-04 · 2.3] validarVinculacion(orden) → la orden debe tener lote y estar activa
+        // [SECUENCIA CU-04 · 2.4] getEstado() → estado de la orden (Pendiente o En Proceso)
+        // [SECUENCIA CU-04 · 2.5] getLote() → lote de la orden
         if (orden.getLote() == null || !orden.estaActiva()) {
             bitacoraService.registrar(AccionesBitacora.ERROR_CODIGO_TRAZABILIDAD, "OrdenPacking", orden.getId(),
                     "Vinculación inválida al asignar código: la orden " + orden.getCodigoOrden()
@@ -359,9 +385,11 @@ public class PackingService {
         }
 
         for (int intento = 1; intento <= MAX_INTENTOS_CODIGO; intento++) {
-            String codigo = generarCodigo();          // paso 3
-            if (esUnico(codigo)) {                    // paso 4
-                return codigo;                        // pasos 5 y 7
+            // [SECUENCIA CU-04 · 2.6] generarCodigo() → codigo al azar como CJ-7KQ2M9XA
+            String codigo = generarCodigo();
+            // [SECUENCIA CU-04 · 2.7] verificarUnicidad(cod) → que ninguna otra caja lo tenga
+            if (esUnico(codigo)) {
+                return codigo;
             }
             // flujo 4.1: codigo duplicado -> se descarta y se genera uno nuevo
         }
@@ -379,6 +407,7 @@ public class PackingService {
      * @return true si nadie mas lo tiene
      */
     public boolean esUnico(String codigo) {
+        // [SECUENCIA CU-04 · 2.8] existeCodigo(cod) → SELECT en CAJA
         return !cajaRepository.existsByCodigoTrazabilidad(codigo);
     }
 
@@ -404,6 +433,8 @@ public class PackingService {
      */
     @Transactional
     public OrdenPacking completarOrden(Long idOrden, Usuario supervisor) {
+        // [SECUENCIA CU-06 · 4.1] completar(id) → empieza a completar la orden
+        // [SECUENCIA CU-07 · 2.1] completar(id) → empieza a completar la orden
         OrdenPacking orden = obtenerOrden(idOrden, supervisor);
 
         if (orden.getEstado() == EstadoOrden.COMPLETADO) {
@@ -414,20 +445,27 @@ public class PackingService {
                     + " está bloqueada porque su lote fue inmovilizado. No se puede completar.");
         }
         // Flujo alterno 4.1: no hay cajas registradas bajo la orden.
+        // [SECUENCIA CU-06 · 3.1] validarCajas(id) → la orden debe tener al menos una caja
+        // [SECUENCIA CU-06 · 3.2] contarCajas(id) → SELECT COUNT en CAJA
         if (cajaRepository.countByOrden(orden) == 0) {
             throw new ReglaNegocioException("No se puede completar la orden: no se han registrado "
                     + "cajas/pallets. Registre al menos una unidad");
         }
 
         // Paso 7: la orden pasa a Completado.
+        // [SECUENCIA CU-06 · 4.2] cambiarEstado(COMPLETADO) → UPDATE en ORDEN_PACKING
         orden.cambiarEstado(EstadoOrden.COMPLETADO);
         ordenRepository.save(orden);
 
         // Paso 8: CU-07 descuenta del lote el peso total empacado.
+        // [SECUENCIA CU-07 · 2.3] calcularPeso(id) → peso total de las cajas de la orden
         BigDecimal pesoTotal = sumarPeso(orden);
+        // [SECUENCIA CU-06 · 4.3] descontarInventario(orden) → se descuenta del lote (CU-07)
+        // [SECUENCIA CU-07 · 2.2] descontarInventario(orden) → se descuenta del lote
         BigDecimal stockResultante = descontarStock(orden.getLote(), orden, pesoTotal);
 
         // Paso 9: bitacora del cambio de estado.
+        // [SECUENCIA CU-06 · 4.5] registrar(evento) → se avisa a la bitacora
         bitacoraService.registrar(AccionesBitacora.ORDEN_COMPLETADA, "OrdenPacking", orden.getId(),
                 "Orden " + orden.getCodigoOrden() + " completada con " + kg(pesoTotal) + " kg empacados. "
                         + "Stock del lote " + orden.getLote().getCodigoLote() + ": " + kg(stockResultante) + " kg",
@@ -449,9 +487,11 @@ public class PackingService {
      * @return el stock que queda en el lote
      */
     private BigDecimal descontarStock(LoteCosecha lote, OrdenPacking orden, BigDecimal pesoTotal) {
-        BigDecimal stockAnterior = lote.getStockActualKg();                    // paso 3
+        // [SECUENCIA CU-07 · 2.6] getStock() → stock actual del lote
+        BigDecimal stockAnterior = lote.getStockActualKg();
 
-        if (pesoTotal.compareTo(stockAnterior) > 0) {                          // paso 4
+        // [SECUENCIA CU-07 · 2.5] validarStock(lote, peso) → el peso no puede ser mayor que el stock
+        if (pesoTotal.compareTo(stockAnterior) > 0) {
             bitacoraService.registrar(AccionesBitacora.INCONSISTENCIA_INVENTARIO, "LoteCosecha", lote.getId(),
                     "Inconsistencia de inventario: la orden " + orden.getCodigoOrden() + " procesó "
                             + kg(pesoTotal) + " kg pero el lote " + lote.getCodigoLote() + " solo tiene "
@@ -459,14 +499,18 @@ public class PackingService {
             throw new ReglaNegocioException("No se pudo actualizar el inventario. La orden se mantiene En Proceso");
         }
 
-        lote.descontarStock(pesoTotal);                                        // paso 5
+        // [SECUENCIA CU-07 · 2.7] actualizarStock(lote, peso) → se resta el peso y se guarda el lote
+        // [SECUENCIA CU-06 · 4.4] descontarStock(peso) → stock = stock - peso
+        // [SECUENCIA CU-07 · 2.8] descontarStock(peso) → stock = stock - peso
+        lote.descontarStock(pesoTotal);
         loteRepository.save(lote);
 
-        bitacoraService.registrar(AccionesBitacora.DESCUENTO_INVENTARIO, "LoteCosecha", lote.getId(),   // paso 6
+        // [SECUENCIA CU-07 · 2.9] registrar(evento) → se avisa a la bitacora
+        bitacoraService.registrar(AccionesBitacora.DESCUENTO_INVENTARIO, "LoteCosecha", lote.getId(),
                 "Lote " + lote.getCodigoLote() + ", orden " + orden.getCodigoOrden() + ": stock anterior "
                         + kg(stockAnterior) + " kg, peso descontado " + kg(pesoTotal) + " kg, stock resultante "
                         + kg(lote.getStockActualKg()) + " kg", Bitacora.EXITO);
-        return lote.getStockActualKg();                                        // paso 7
+        return lote.getStockActualKg();
     }
 
     // =================================================================

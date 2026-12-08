@@ -47,8 +47,10 @@ public class CertificacionController {
      */
     @GetMapping("/trazabilidad")
     public String consultarHistorial(@RequestParam(required = false) String codigo, Model model) {
+        // [SECUENCIA CU-08 · 1.1] abrir() → pantalla de consulta de trazabilidad
         if (codigo != null && !codigo.isBlank()) {
             try {
+                // [SECUENCIA CU-08 · 2.1] capturarCodigo(codigo) → llega el codigo escrito por el tecnico
                 Caja caja = certificacionService.consultarHistorial(codigo);
                 model.addAttribute("caja", caja);
             } catch (ReglaNegocioException error) {
@@ -65,6 +67,9 @@ public class CertificacionController {
      */
     @GetMapping("/certificacion")
     public String pendientes(Model model) {
+        // [SECUENCIA CU-09 · 1.1] abrir() → pantalla de certificacion
+        // [SECUENCIA CU-10 · 1.1] abrir() → pantalla de certificacion
+        // [SECUENCIA CU-11 · 1.1] abrir() → pantalla de certificacion
         model.addAttribute("pendientes", certificacionService.listarLotesPendientes());
         return "calidad/certificacion";
     }
@@ -77,6 +82,7 @@ public class CertificacionController {
      */
     @GetMapping("/certificacion/{idLote}")
     public String resumen(@PathVariable Long idLote, Model model) {
+        // [SECUENCIA CU-09 · 2.1] obtenerResumen(id) → cajas y peso del lote elegido
         model.addAttribute("resumen", certificacionService.getDatos(idLote));
         return "calidad/certificacion-lote";
     }
@@ -95,13 +101,16 @@ public class CertificacionController {
         Usuario tecnico = usuarioService.buscarPorUsername(principal.getName());
         ResultadoEmision resultado = certificacionService.emitirCertificado(idLote, tecnico);
 
+        // [SECUENCIA CU-10 · 2.13] mostrar(resultado) → certificado, inmovilizacion o mensaje de error
         if (resultado.isCertificadoEmitido()) {
+            // [SECUENCIA CU-09 · 3.10] mostrar(certificado) → se abre el certificado emitido
             mensajes.addFlashAttribute("exito", resultado.getMensaje());
             return "redirect:/calidad/certificados/" + resultado.getCertificado().getId();
         }
 
         mensajes.addFlashAttribute("error", resultado.getMensaje());
         if (resultado.getResultado() == ResultadoValidacion.NO_CONFORME) {
+            // [SECUENCIA CU-11 · 2.9] mostrar(alerta) → pantalla de lotes inmovilizados con el aviso
             return "redirect:/calidad/inmovilizados";            // CU-09, flujo 7.1
         }
         return "redirect:/calidad/certificacion/" + idLote;      // CU-09, flujo 7.2

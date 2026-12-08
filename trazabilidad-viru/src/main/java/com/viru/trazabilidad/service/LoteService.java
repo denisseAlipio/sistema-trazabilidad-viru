@@ -113,8 +113,12 @@ public class LoteService {
      * @return resumen con kilos comprometidos y disponibles
      */
     public ResumenLote resumir(LoteCosecha lote) {
+        // [SECUENCIA CU-05 · 2.1] calcularStock(id) → disponible = stock - comprometido
+        // [SECUENCIA CU-05 · 2.2] getStock() → stock actual del lote
+        BigDecimal stock = lote.getStockActualKg();
+        // [SECUENCIA CU-05 · 2.3] sumarComprometido(id) → kilos de las ordenes Pendiente y En Proceso
         BigDecimal comprometido = cantidadComprometida(lote);
-        BigDecimal disponible = lote.getStockActualKg().subtract(comprometido);
+        BigDecimal disponible = stock.subtract(comprometido);
         boolean certificado = certificadoRepository.existsByLote(lote);
         boolean conOrdenes = ordenRepository.existsByLote(lote);
         return new ResumenLote(lote, comprometido, disponible, certificado, conOrdenes);
@@ -132,6 +136,7 @@ public class LoteService {
     public List<ResumenLote> consultarCatalogo(String fundo, String variedad, String calibre,
                                                LocalDate fechaCosecha) {
         List<ResumenLote> resultado = new ArrayList<>();
+        // [SECUENCIA CU-05 · 1.3] buscarDisponibles(filtros) → lee LOTE_COSECHA y aplica los filtros
         for (LoteCosecha lote : loteRepository.findAllByOrderByCodigoLoteAsc()) {
             if (!contiene(lote.getFundo(), fundo)) {
                 continue;

@@ -21,6 +21,7 @@
                 Contenedor Reefer asignado. Antes de continuar se verifica con SENASA la vigencia del Certificado
                 Fitosanitario de cada lote.
             </p>
+            <!-- [SECUENCIA CU-12 · 1.5] mostrar(lotes) → tabla de lotes disponibles -->
             <div class="table-responsive">
                 <table class="table">
                     <thead>
@@ -63,6 +64,8 @@
                            th:value="${numeroContenedor}" maxlength="20" required placeholder="Ej.: CONT0000001">
                 </div>
                 <div class="col-12 col-md-7">
+                    <!-- [SECUENCIA CU-12 · 2.0] seleccionarLotes(lotes, cont) → marca lotes, escribe el contenedor y pulsa -->
+                    <!-- [SECUENCIA CU-13 · 2.0] registrarParametros(lotes) → el mismo boton abre los parametros Reefer -->
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-thermometer-snow"></i>Verificar vigencia y registrar parámetros Reefer
                     </button>

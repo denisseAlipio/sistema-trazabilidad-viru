@@ -34,10 +34,14 @@ public class DetallesUsuarioService implements UserDetailsService {
      */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        // [SECUENCIA CU-01 · 1.1] validarCredenciales(usuario, clave) → Spring Security llama aqui y
+        // despues compara la clave escrita con el hash BCrypt guardado
+        // [SECUENCIA CU-01 · 1.2] buscarPorUsuario(usuario) → SELECT en USUARIO
         Usuario usuario = usuarioService.buscarPorUsername(username);
         if (usuario == null) {
             throw new UsernameNotFoundException("Usuario no encontrado");
         }
+        // [SECUENCIA CU-01 · 1.3] controlarIntentos(u) → si la cuenta esta bloqueada, no puede entrar
         return User.withUsername(usuario.getUsername())
                 .password(usuario.getPasswordHash())
                 .roles(usuario.getRol().name())          // genera la autoridad ROLE_<ROL>

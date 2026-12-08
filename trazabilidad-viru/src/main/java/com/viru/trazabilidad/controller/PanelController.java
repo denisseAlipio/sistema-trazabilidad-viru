@@ -51,6 +51,8 @@ public class PanelController {
     public String mostrarPanel(Principal principal, Model model) {
         Usuario usuario = usuarioService.buscarPorUsername(principal.getName());
 
+        // [SECUENCIA CU-01 · 1.8] getRol() → se lee el rol del usuario
+        // [SECUENCIA CU-01 · 1.9] mostrarPanel(rol) → cada rol ve su propio panel
         switch (usuario.getRol()) {
             case SUPERVISOR_PACKING:
                 model.addAttribute("indicadores", panelService.indicadoresSupervisor(usuario));

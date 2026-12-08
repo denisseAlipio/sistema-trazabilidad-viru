@@ -10,6 +10,9 @@
             <p>Verifique el origen de las cajas, valide el estado sanitario de los lotes y emita los certificados de trazabilidad.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
+            <!-- [SECUENCIA CU-09 · 1.0] emitirCertificado() → botón «Emitir Certificado» -->
+            <!-- [SECUENCIA CU-10 · 1.0] emitirCertificado() → botón «Emitir Certificado» -->
+            <!-- [SECUENCIA CU-11 · 1.0] emitirCertificado() → botón «Emitir Certificado» -->
             <a class="btn btn-primary" th:href="@{/calidad/certificacion}"><i class="bi bi-patch-check"></i>Emitir Certificado</a>
         </div>
     </div>
@@ -80,6 +83,7 @@
                 <div class="cuerpo">
                     <label class="form-label" for="codigo">Código de la caja o pallet</label>
                     <input class="form-control vt-codigo mb-2" type="text" id="codigo" name="codigo" maxlength="20" required autocomplete="off">
+                    <!-- [SECUENCIA CU-08 · 1.0] consultarTrazabilidad() → botón «Consultar historial» (o menú «Consulta de trazabilidad») -->
                     <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-search"></i>Consultar historial</button>
                 </div>
             </form>

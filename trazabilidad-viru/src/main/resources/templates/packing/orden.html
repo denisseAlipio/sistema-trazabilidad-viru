@@ -19,7 +19,7 @@
                    th:href="@{/packing/ordenes/{id}/cajas/nueva(id=${orden.id})}">
                     <i class="bi bi-qr-code"></i>Registrar caja
                 </a>
-                <!-- CU-06, paso 4 -->
+                <!-- [SECUENCIA CU-06 · 3.0] completarOrden(id) → botón «Completar Orden» -->
                 <button th:if="${orden.estaActiva() and !orden.bloqueada}" type="button" class="btn btn-primary"
                         data-bs-toggle="modal" data-bs-target="#confirmarCompletar">
                     <i class="bi bi-check2-circle"></i>Completar Orden
@@ -31,6 +31,7 @@
                 Esta orden está bloqueada porque su lote fue inmovilizado. No admite nuevas cajas ni puede completarse
                 hasta que el lote obtenga una revalidación conforme.
             </div>
+            <!-- [SECUENCIA CU-06 · 2.4] getDatos() → datos del lote de la orden -->
             <dl class="row mb-0">
                 <div class="col-6 col-lg-3 vt-dato"><dt>Lote de cosecha</dt><dd class="vt-codigo" th:text="${orden.lote.codigoLote}">L-000</dd></div>
                 <div class="col-6 col-lg-3 vt-dato"><dt>Producto</dt><dd th:text="${orden.lote.producto.nombre}">Producto</dd></div>
@@ -47,6 +48,7 @@
     </div>
 
     <!-- CU-06, paso 3: resumen para decidir si se completa -->
+    <!-- [SECUENCIA CU-06 · 2.5] mostrar(resumen) → cajas, peso empacado, saldo y peso del lote -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3"><div class="vt-indicador"><span class="icono"><i class="bi bi-boxes"></i></span><span><span class="valor d-block" th:text="${resumen.numeroCajas}">0</span><span class="nombre d-block">Cajas y pallets registrados</span></span></div></div>
         <div class="col-6 col-xl-3"><div class="vt-indicador"><span class="icono"><i class="bi bi-box-arrow-in-down"></i></span><span><span class="valor d-block" th:text="${#numbers.formatDecimal(resumen.pesoEmpacadoKg, 1, 'COMMA', 2, 'POINT')}">0</span><span class="nombre d-block">Peso total empacado (kg)</span></span></div></div>
@@ -92,6 +94,7 @@
     </div>
 
     <!-- CU-06, paso 5: ventana de confirmacion. "Cancelar" cierra sin cambios (flujo 6.1). -->
+    <!-- [SECUENCIA CU-06 · 3.3] pedirConfirmacion() → ventana «¿Confirma que el empaque está finalizado?» -->
     <div class="modal fade" id="confirmarCompletar" tabindex="-1" aria-labelledby="tituloConfirmar" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -108,6 +111,8 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <form th:action="@{/packing/ordenes/{id}/completar(id=${orden.id})}" method="post" class="m-0">
+                        <!-- [SECUENCIA CU-06 · 4.0] confirmar() → botón «Confirmar» -->
+                        <!-- [SECUENCIA CU-07 · 2.0] confirmarCompletar(id) → botón «Confirmar» -->
                         <button type="submit" class="btn btn-primary">Confirmar</button>
                     </form>
                 </div>

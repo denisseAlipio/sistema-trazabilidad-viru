@@ -13,6 +13,7 @@
                     <th:block th:replace="~{fragments/comunes :: estadoOrden(${orden})}"/>
                 </div>
                 <div class="cuerpo">
+                    <!-- [SECUENCIA CU-03 · 2.4] getDatos() → datos del lote de la orden -->
                     <dl class="row mb-0">
                         <div class="col-6 vt-dato"><dt>Lote de cosecha</dt><dd class="vt-codigo" th:text="${orden.lote.codigoLote}">L-000</dd></div>
                         <div class="col-6 vt-dato"><dt>Fundo de origen</dt><dd th:text="${orden.lote.fundo}">Fundo</dd></div>
@@ -21,6 +22,7 @@
                         <div class="col-6 vt-dato"><dt>Fecha de cosecha</dt><dd th:text="${#temporals.format(orden.lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</dd></div>
                         <div class="col-6 vt-dato"><dt>Cajas registradas</dt><dd th:text="${resumen.numeroCajas}">0</dd></div>
                     </dl>
+                    <!-- [SECUENCIA CU-03 · 2.5] mostrar(lote, saldo) → recuadro con el saldo restante -->
                     <div class="vt-indicador mt-2">
                         <span class="icono"><i class="bi bi-hourglass-split"></i></span>
                         <span>
@@ -37,6 +39,7 @@
             <div class="vt-tarjeta">
                 <div class="cabecera"><h2>Datos de la unidad</h2></div>
                 <div class="cuerpo">
+                    <!-- [SECUENCIA CU-03 · 3.0] ingresarDatos(caja) → tipo, peso, empaque y presentación -->
                     <form id="formularioCaja" th:action="@{/packing/ordenes/{id}/cajas(id=${orden.id})}" method="post">
                         <div class="mb-3">
                             <label class="form-label" for="tipoUnidad">Tipo de unidad</label>
@@ -62,6 +65,8 @@
                                    th:value="${param.presentacion != null} ? ${param.presentacion} : ${orden.presentacion}">
                         </div>
                         <!-- CU-03, paso 5: el boton se habilita cuando los datos estan completos -->
+                        <!-- [SECUENCIA CU-03 · 4.0] registrarCaja() → botón «Registrar Caja» -->
+                        <!-- [SECUENCIA CU-04 · 2.0] registrarCaja(caja) → botón «Registrar Caja» -->
                         <button type="submit" id="botonRegistrar" class="btn btn-primary">
                             <i class="bi bi-qr-code"></i>Registrar Caja
                         </button>
@@ -77,6 +82,9 @@
         (function () {
             var formulario = document.getElementById('formularioCaja');
             var boton = document.getElementById('botonRegistrar');
+            // [SECUENCIA CU-03 · 3.1] validarDatos(caja) → revisa que no falte ningun dato
+            // [SECUENCIA CU-03 · 3.4] habilitarRegistro() → el boton se activa solo si todo esta completo
+            // (el peso contra el saldo, pasos 3.2 y 3.3, se revisa en PackingService.registrarCaja)
             function revisar() { boton.disabled = !formulario.checkValidity(); }
             formulario.addEventListener('input', revisar);
             revisar();

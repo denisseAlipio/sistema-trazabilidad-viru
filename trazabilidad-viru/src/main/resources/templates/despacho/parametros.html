@@ -27,7 +27,7 @@
                     Vigencia del Certificado Fitosanitario confirmada por SENASA (simulado).</p>
             </div>
 
-            <!-- CU-13, paso 2: rangos permitidos del producto -->
+            <!-- [SECUENCIA CU-13 · 2.4] mostrar(rangos) → rangos permitidos del producto -->
             <div class="vt-tarjeta mt-4">
                 <div class="cabecera"><h2>Rangos permitidos</h2></div>
                 <dl class="row mb-1">
@@ -65,13 +65,14 @@
                                th:value="${precinto}" maxlength="30">
                     </div>
                     <div class="d-flex flex-wrap gap-2">
+                        <!-- [SECUENCIA CU-13 · 3.0] ingresar(temp, humedad, precinto) → pulsa "Registrar parámetros" -->
                         <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle"></i>Registrar parámetros</button>
                         <a class="btn btn-outline-secondary" th:href="@{/despacho/reefer}">Cancelar</a>
                     </div>
                 </form>
             </div>
 
-            <!-- CU-13, paso 7 (3.10 habilitarManifiesto) y CU-12, paso 7 -->
+            <!-- Bloque que aparece despues de CU-13 3.10. Su boton llama a generar() del CU-12 (DespachoService.generarManifiesto) -->
             <div th:if="${contenedor != null}" class="vt-tarjeta">
                 <div class="cabecera"><h2>Parámetros registrados</h2></div>
                 <dl class="row">

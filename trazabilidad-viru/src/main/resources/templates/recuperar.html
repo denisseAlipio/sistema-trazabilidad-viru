@@ -25,6 +25,7 @@
             <h2 class="mb-1">Recuperar contraseña</h2>
             <p class="vt-suave mb-4">Ingrese el correo electrónico registrado en su cuenta.</p>
 
+            <!-- [SECUENCIA CU-02 · 2.6] mostrar(mensaje) → aviso de que se envió el enlace -->
             <div th:if="${exito}" class="alert alert-success" role="status" th:text="${exito}">Enlace enviado</div>
             <!-- Flujos 4.1 y 6.1 -->
             <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}">Error</div>
@@ -35,6 +36,7 @@
                     <input class="form-control" type="email" id="correo" name="correo" th:value="${correo}"
                            required autofocus autocomplete="email" maxlength="120">
                 </div>
+                <!-- [SECUENCIA CU-02 · 2.0] enviar(correo) → botón «Enviar» -->
                 <button type="submit" class="btn btn-primary w-100"><i class="bi bi-envelope"></i>Enviar</button>
             </form>
 

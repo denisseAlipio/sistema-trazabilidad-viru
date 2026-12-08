@@ -22,7 +22,7 @@
                         <div class="col-6 vt-dato"><dt>Fecha de cosecha</dt><dd th:text="${#temporals.format(seleccionado.lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</dd></div>
                         <div class="col-6 vt-dato"><dt>Stock actual</dt><dd th:text="${#numbers.formatDecimal(seleccionado.lote.stockActualKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0 kg</dd></div>
                     </dl>
-                    <!-- CU-05, paso 4 -->
+                    <!-- [SECUENCIA CU-05 · 2.4] mostrar(lote, disponible) → recuadro con el stock disponible -->
                     <div class="vt-indicador mt-2">
                         <span class="icono"><i class="bi bi-speedometer"></i></span>
                         <span>
@@ -51,6 +51,7 @@
                             <textarea class="form-control" id="observaciones" name="observaciones" rows="2"
                                       maxlength="300" th:text="${param.observaciones}"></textarea>
                         </div>
+                        <!-- [SECUENCIA CU-05 · 3.0] generarOrden(cantidad, presentacion) → botón «Generar Orden» -->
                         <button type="submit" class="btn btn-primary"><i class="bi bi-clipboard-plus"></i>Generar Orden</button>
                         <a class="btn btn-outline-secondary" th:href="@{/packing/ordenes}">Cancelar</a>
                     </form>
@@ -110,6 +111,7 @@
                     </tr>
                     </thead>
                     <tbody>
+                    <!-- [SECUENCIA CU-05 · 1.4] mostrar(lotes) → tabla de lotes -->
                     <tr th:each="r : ${lotes}">
                         <td class="vt-codigo" th:text="${r.lote.codigoLote}">L-000</td>
                         <td th:text="${r.lote.producto.nombre}">Producto</td>
@@ -119,6 +121,7 @@
                         <td class="vt-numero" th:text="${#temporals.format(r.lote.fechaCosecha, 'dd/MM/yyyy')}">fecha</td>
                         <td class="text-end vt-numero fw-bold" th:text="${#numbers.formatDecimal(r.disponibleKg, 1, 'COMMA', 2, 'POINT')}">0.00</td>
                         <td class="text-end">
+                            <!-- [SECUENCIA CU-05 · 2.0] seleccionarLote(id) → botón «Seleccionar» -->
                             <a class="btn btn-primary" th:href="@{/packing/ordenes/nueva(idLote=${r.lote.id})}">Seleccionar</a>
                         </td>
                     </tr>

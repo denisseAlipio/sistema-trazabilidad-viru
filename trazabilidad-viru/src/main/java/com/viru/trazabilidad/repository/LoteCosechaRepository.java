@@ -16,8 +16,7 @@ import org.springframework.data.repository.query.Param;
  */
 public interface LoteCosechaRepository extends JpaRepository<LoteCosecha, Long> {
 
-    /** Todos los lotes ordenados por codigo. */
-    List<LoteCosecha> findAllByOrderByCodigoLoteAsc();
+    /** Todos los lotes ordenados por codigo. */    List<LoteCosecha> findAllByOrderByCodigoLoteAsc();
 
     /** Lotes en un estado, ordenados por codigo. */
     List<LoteCosecha> findByEstadoOrderByCodigoLoteAsc(EstadoLote estado);

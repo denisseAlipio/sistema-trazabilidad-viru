@@ -74,6 +74,8 @@ public class OrdenController {
      */
     @GetMapping("/ordenes")
     public String listar(@RequestParam(required = false) EstadoOrden estado, Principal principal, Model model) {
+        // [SECUENCIA CU-06 · 1.1] abrir() → se abre la lista de ordenes (filtro En Proceso)
+        // [SECUENCIA CU-07 · 1.1] abrir() → se abre la lista de ordenes
         model.addAttribute("ordenes", packingService.listarOrdenes(supervisorActual(principal), estado));
         model.addAttribute("estados", EstadoOrden.values());
         model.addAttribute("estadoElegido", estado);
@@ -98,8 +100,10 @@ public class OrdenController {
                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaCosecha,
                         @RequestParam(required = false) Long idLote,
                         Model model) {
+        // [SECUENCIA CU-05 · 1.1] abrir() → se abre la pantalla de nueva orden
         model.addAttribute("lotes", packingService.listarLotesDisponibles(fundo, variedad, calibre, fechaCosecha));
         if (idLote != null) {
+            // Se eligio un lote con «Seleccionar» (paso 2.0): se calcula su stock (paso 2.1)
             model.addAttribute("seleccionado", loteService.resumir(loteService.obtener(idLote)));
         }
         return "packing/orden-nueva";
@@ -122,13 +126,16 @@ public class OrdenController {
                           @RequestParam(required = false) String presentacion,
                           @RequestParam(required = false) String observaciones,
                           Principal principal, Model model, RedirectAttributes mensajes) {
+        // Llega el boton «Generar Orden» (paso 3.0). Los pasos 3.1 a 3.6 estan en PackingService.generarOrden().
         try {
             OrdenPacking orden = packingService.generarOrden(idLote, cantidadKg, presentacion, observaciones,
                     supervisorActual(principal));
+            // [SECUENCIA CU-05 · 3.7] mostrar(orden) → mensaje de exito y se abre la orden
             mensajes.addFlashAttribute("exito", "Orden " + orden.getCodigoOrden() + " generada en estado Pendiente.");
             return "redirect:/packing/ordenes/" + orden.getId();
 
         } catch (ReglaNegocioException error) {
+            // Si la validacion falla (por ejemplo, mas kilos que el stock), no se guarda nada.
             // Se vuelve a mostrar el formulario con el mensaje (CU-05, flujo 7.1: "Retorna al paso 5").
             model.addAttribute("error", error.getMessage());
             model.addAttribute("lotes", packingService.listarLotesDisponibles(null, null, null, null));
@@ -146,8 +153,11 @@ public class OrdenController {
      */
     @GetMapping("/ordenes/{id}")
     public String ver(@PathVariable Long id, Principal principal, Model model) {
+        // [SECUENCIA CU-06 · 2.1] obtenerResumen(id) → se juntan los datos de la orden
+        // [SECUENCIA CU-06 · 2.2] getDatos() → SELECT de la orden en ORDEN_PACKING
         OrdenPacking orden = packingService.obtenerOrden(id, supervisorActual(principal));
         model.addAttribute("resumen", packingService.resumir(orden));
+        // [SECUENCIA CU-06 · 2.3] listarCajas(id) → SELECT de sus cajas en CAJA
         model.addAttribute("cajas", packingService.listarCajas(orden));
         return "packing/orden";
     }
@@ -163,6 +173,8 @@ public class OrdenController {
     public String completar(@PathVariable Long id, Principal principal, RedirectAttributes mensajes) {
         try {
             OrdenPacking orden = packingService.completarOrden(id, supervisorActual(principal));
+            // [SECUENCIA CU-06 · 4.7] mostrar(mensaje) → «Orden completada exitosamente. Inventario actualizado»
+            // [SECUENCIA CU-07 · 2.11] mostrar(mensaje) → «Orden completada exitosamente. Inventario actualizado»
             mensajes.addFlashAttribute("exito", "Orden " + orden.getCodigoOrden()
                     + " completada exitosamente. Inventario actualizado");
         } catch (ReglaNegocioException error) {

@@ -39,6 +39,7 @@
                 </tr>
                 </thead>
                 <tbody>
+                <!-- [SECUENCIA CU-06 · 1.4] mostrar(ordenes) → tabla de órdenes -->
                 <tr th:each="r : ${ordenes}">
                     <td class="vt-codigo" th:text="${r.orden.codigoOrden}">OP-0000</td>
                     <td>
@@ -59,6 +60,7 @@
                            th:href="@{/packing/ordenes/{id}/cajas/nueva(id=${r.orden.id})}" title="Registrar caja">
                             <i class="bi bi-qr-code"></i><span class="d-none d-xl-inline">Registrar caja</span>
                         </a>
+                        <!-- [SECUENCIA CU-06 · 2.0] verOrden(id) → botón «Ver» -->
                         <a class="btn btn-outline-secondary" th:href="@{/packing/ordenes/{id}(id=${r.orden.id})}">Ver</a>
                     </td>
                 </tr>
