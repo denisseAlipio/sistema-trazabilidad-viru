@@ -28,6 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
+		<!-- Clase principal: NetBeans la usa al presionar Run -->
+		<start-class>com.viru.trazabilidad.TrazabilidadApplication</start-class>
 	</properties>
 	<dependencies>
 		<dependency>
